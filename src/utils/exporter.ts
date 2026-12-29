@@ -55,7 +55,7 @@ function bakeLoadedImagesToDataUrls(imgs: HTMLImageElement[]): Map<string, strin
   return map;
 }
 
-function downloadBlob(blob: Blob, filename: string): void {
+export function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
@@ -66,7 +66,7 @@ function downloadBlob(blob: Blob, filename: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-export async function exportPosterNode(node: HTMLElement, options: ExportOptions): Promise<void> {
+export async function renderPoster(node: HTMLElement, options: ExportOptions): Promise<Blob> {
   if (document.fonts && document.fonts.ready) {
     try {
       await document.fonts.ready;
@@ -105,7 +105,14 @@ export async function exportPosterNode(node: HTMLElement, options: ExportOptions
     },
     onCloneNode: (cloned) => {
       if (!(cloned instanceof HTMLElement)) return;
+      // The snapshotter freezes fractional widths on flex items. Reflow name
+      // runs at their natural width so artist/venue lines keep their baselines.
+      for (const run of cloned.querySelectorAll<HTMLElement>('.recap-artist, .recap-names b, .recap-names i')) {
+        run.style.width = run.style.inlineSize = 'auto';
+        run.style.height = run.style.blockSize = 'auto';
+      }
       const heightSelectors = [
+        '.recap-names', '.recap-location', '.recap-date', '.recap-block',
         '.poster-footer div:not(.pfoot-barcode-bars):not(.css-barcode)',
         '.poster-footer span:not(.obj-mini-barcode):not(.obj-play-dot):not(.phead-obj-ev-badge)',
         '.poster-section-meta',
@@ -215,5 +222,10 @@ export async function exportPosterNode(node: HTMLElement, options: ExportOptions
   if (!blob) {
     throw new Error(`${options.format.toUpperCase()} 导出失败`);
   }
+  return blob;
+}
+
+export async function exportPosterNode(node: HTMLElement, options: ExportOptions): Promise<void> {
+  const blob = await renderPoster(node, options);
   downloadBlob(blob, `${options.filename}.${options.format}`);
 }

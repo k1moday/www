@@ -1,0 +1,1091 @@
+{
+  "viewMode": "lives",
+  "meta": {
+    "year": "2026",
+    "issueNumber": "NO. 04",
+    "title": "音の記憶",
+    "subtitle": "NIGHTS WORTH KEEPING",
+    "author": "",
+    "signatureLine": "",
+    "albumSectionTitle": "年度专辑",
+    "liveSectionTitle": "年度现场",
+    "statsText": "32 SHOWS · 0 FRAMES"
+  },
+  "settings": {
+    "theme": "signal",
+    "livePage": "lineup",
+    "livePaper": "signal",
+    "lineupColumns": 4,
+    "lineupWithArt": true,
+    "lineupFlow": "rows",
+    "lineupOrder": "flyers",
+    "lineupArtistCount": 78,
+    "flyerLayout": "cascade",
+    "flyerFit": "cover"
+  },
+  "albums": [],
+  "liveShows": [
+    {
+      "id": "recap-0110",
+      "date": "2026.01.10",
+      "title": "京 英一",
+      "artists": [
+        "京 英一"
+      ],
+      "featuredArtists": [],
+      "venue": "边角料咖啡酒馆",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0203",
+      "date": "2026.02.03",
+      "title": "whetherday / The Farmers 農夫 / 返校日",
+      "artists": [
+        "whetherday",
+        "The Farmers 農夫",
+        "返校日"
+      ],
+      "featuredArtists": [],
+      "venue": "酒球会",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0228",
+      "date": "2026.02.28",
+      "title": "宝宝盘 Pu Poo Platter / zuho",
+      "artists": [
+        "宝宝盘 Pu Poo Platter",
+        "zuho"
+      ],
+      "featuredArtists": [],
+      "venue": "鼓茶爵士 GOODCHA JAZZ CLUB",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0301",
+      "date": "2026.03.01",
+      "title": "Mac DeMarco",
+      "artists": [
+        "Mac DeMarco"
+      ],
+      "featuredArtists": [],
+      "venue": "LiveShop Uni",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0307",
+      "date": "2026.03.07",
+      "title": "小南瓜 x v是兔子wishtoday",
+      "artists": [
+        "小南瓜 x v是兔子wishtoday"
+      ],
+      "featuredArtists": [
+        "小南瓜 x v是兔子wishtoday"
+      ],
+      "venue": "酒球会",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0314",
+      "date": "2026.03.14",
+      "title": "GEZAN",
+      "artists": [
+        "GEZAN"
+      ],
+      "featuredArtists": [
+        "GEZAN"
+      ],
+      "venue": "日本武道館",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0328",
+      "date": "2026.03.28",
+      "title": "Oneohtrix Point Never",
+      "artists": [
+        "Oneohtrix Point Never"
+      ],
+      "featuredArtists": [
+        "Oneohtrix Point Never"
+      ],
+      "venue": "万代南梦宫 梦想剧场",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0411",
+      "date": "2026.04.11",
+      "title": "Festival · SYNCHRONICITY",
+      "artists": [
+        "RUSANTI-MAN",
+        "Yukiguni",
+        "cephalo",
+        "171",
+        "the bercedes menz",
+        "PEDRO"
+      ],
+      "featuredArtists": [
+        "cephalo",
+        "the bercedes menz"
+      ],
+      "venue": "SYNCHRONICITY",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0412",
+      "date": "2026.04.12",
+      "title": "Festival · SYNCHRONICITY",
+      "artists": [
+        "betcover!!",
+        "Top Secret Man",
+        "Super Climbing Club",
+        "kurayamisaka",
+        "Bugs of Phonon",
+        "ZAZEN BOYS",
+        "Trooper Salute"
+      ],
+      "featuredArtists": [
+        "betcover!!",
+        "kurayamisaka",
+        "ZAZEN BOYS"
+      ],
+      "venue": "SYNCHRONICITY",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0418",
+      "date": "2026.04.18",
+      "title": "Festival · CAN FESTIVAL",
+      "artists": [
+        "caroline",
+        "BRUIT ≤",
+        "EF",
+        "Powder! Go Away"
+      ],
+      "featuredArtists": [
+        "caroline"
+      ],
+      "venue": "CAN FESTIVAL",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0419",
+      "date": "2026.04.19",
+      "title": "Festival · CAN FESTIVAL",
+      "artists": [
+        "Geordie Greep",
+        "The Jesus and Mary Chain",
+        "Unreqvited",
+        "Sungazer"
+      ],
+      "featuredArtists": [
+        "Geordie Greep",
+        "The Jesus and Mary Chain"
+      ],
+      "venue": "CAN FESTIVAL",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0430",
+      "date": "2026.04.30",
+      "title": "Black Country, New Road",
+      "artists": [
+        "Black Country, New Road"
+      ],
+      "featuredArtists": [
+        "Black Country, New Road"
+      ],
+      "venue": "VAS est",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0606",
+      "date": "2026.06.06",
+      "title": "Festival · 凛歌室内音乐节",
+      "artists": [
+        "旧日的派珀",
+        "浪味仙贝",
+        "严肃的走钢丝者",
+        "动物园钉子户",
+        "Skip Skip Ben Ben",
+        "午夜乒乓",
+        "Murphy Radio",
+        "Chinese Football"
+      ],
+      "featuredArtists": [],
+      "venue": "凛歌室内音乐节",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0731",
+      "date": "2026.07.31",
+      "title": "Friko",
+      "artists": [
+        "Friko"
+      ],
+      "featuredArtists": [
+        "Friko"
+      ],
+      "venue": "VAS ear",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0801",
+      "date": "2026.08.01",
+      "title": "American Football",
+      "artists": [
+        "American Football"
+      ],
+      "featuredArtists": [
+        "American Football"
+      ],
+      "venue": "VAS est",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0802",
+      "date": "2026.08.02",
+      "title": "鼠鼠鼠",
+      "artists": [
+        "鼠鼠鼠"
+      ],
+      "featuredArtists": [],
+      "venue": "MOSH SPACE",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0827",
+      "date": "2026.08.27",
+      "title": "Racing Mount Pleasant / 蛙池",
+      "artists": [
+        "Racing Mount Pleasant",
+        "蛙池"
+      ],
+      "featuredArtists": [
+        "Racing Mount Pleasant",
+        "蛙池"
+      ],
+      "venue": "LiveShop Uni",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0904",
+      "date": "2026.09.04",
+      "title": "handycam / 孙晓凡",
+      "artists": [
+        "handycam",
+        "孙晓凡"
+      ],
+      "featuredArtists": [
+        "handycam"
+      ],
+      "venue": "UN!",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0906",
+      "date": "2026.09.06",
+      "title": "postmodernhippie / yooha! / whetherday",
+      "artists": [
+        "postmodernhippie",
+        "yooha!",
+        "whetherday"
+      ],
+      "featuredArtists": [],
+      "venue": "La Garage 车库",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0913",
+      "date": "2026.09.13",
+      "title": "Eli's Ladder",
+      "artists": [
+        "Eli's Ladder"
+      ],
+      "featuredArtists": [],
+      "venue": "酒球会",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-0927",
+      "date": "2026.09.27",
+      "title": "Festival · 广州超级草莓音乐节",
+      "artists": [
+        "TOMORA",
+        "Einstürzende Neubauten"
+      ],
+      "featuredArtists": [
+        "TOMORA",
+        "Einstürzende Neubauten"
+      ],
+      "venue": "广州超级草莓音乐节",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-1003",
+      "date": "2026.10.03",
+      "title": "Festival · 泡泡岛音乐与艺术节",
+      "artists": [
+        "Frost Children",
+        "Sudan Archives"
+      ],
+      "featuredArtists": [],
+      "venue": "泡泡岛音乐与艺术节",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-1004",
+      "date": "2026.10.04",
+      "title": "Festival · 泡泡岛音乐与艺术节",
+      "artists": [
+        "惘闻 WANG WEN with String Orchestra",
+        "法兹 FAZI × Long Arm",
+        "King Krule",
+        "Alvvays"
+      ],
+      "featuredArtists": [],
+      "venue": "泡泡岛音乐与艺术节",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-1017",
+      "date": "2026.10.17",
+      "title": "Festival · Can Festival PT.2",
+      "artists": [
+        "Kamasi Washington",
+        "SAIDAN",
+        "SADNESS",
+        "Totorro",
+        "张醒婵"
+      ],
+      "featuredArtists": [],
+      "venue": "Can Festival PT.2",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-1023",
+      "date": "2026.10.23",
+      "title": "夏日麽麽茶",
+      "artists": [
+        "夏日麽麽茶"
+      ],
+      "featuredArtists": [],
+      "venue": "UN!",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-1107",
+      "date": "2026.11.07",
+      "title": "iVy",
+      "artists": [
+        "iVy"
+      ],
+      "featuredArtists": [
+        "iVy"
+      ],
+      "venue": "MOM Livehouse",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-1108",
+      "date": "2026.11.08",
+      "title": "betcover!!",
+      "artists": [
+        "betcover!!"
+      ],
+      "featuredArtists": [
+        "betcover!!"
+      ],
+      "venue": "TIDES",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-1121",
+      "date": "2026.11.21",
+      "title": "LEPYUTIN / 卧轨的火车 / Black Country, New Road",
+      "artists": [
+        "LEPYUTIN",
+        "卧轨的火车",
+        "Black Country, New Road"
+      ],
+      "featuredArtists": [
+        "Black Country, New Road"
+      ],
+      "venue": "VAS est",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-1203",
+      "date": "2026.12.03",
+      "title": "Jane Remover",
+      "artists": [
+        "Jane Remover"
+      ],
+      "featuredArtists": [],
+      "venue": "LiveShop Uni",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-1205",
+      "date": "2026.12.05",
+      "title": "Festival · 下北沢にて’26",
+      "artists": [
+        "青春群像録",
+        "Hammer Head Shark",
+        "忘れらんねえよ",
+        "Fallsheeps"
+      ],
+      "featuredArtists": [],
+      "venue": "下北沢にて’26",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-1206",
+      "date": "2026.12.06",
+      "title": "Festival · oaiko fes winter 2026",
+      "artists": [
+        "SITUASION",
+        "diig",
+        "Blume popo",
+        "Spit lulu's",
+        "iVy",
+        "揺れるは幽霊"
+      ],
+      "featuredArtists": [],
+      "venue": "oaiko fes winter 2026",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    },
+    {
+      "id": "recap-1219",
+      "date": "2026.12.19",
+      "title": "Fayzz / Shanghai Qiutian",
+      "artists": [
+        "Fayzz",
+        "Shanghai Qiutian"
+      ],
+      "featuredArtists": [],
+      "venue": "LiveShop Uni",
+      "hasPhotoRecord": true,
+      "city": "",
+      "seatOrSpot": "",
+      "highlightTrack": "",
+      "moodTags": [],
+      "rating": 0,
+      "review": "",
+      "photos": [],
+      "collagePreset": "auto"
+    }
+  ],
+  "flyers": [
+    {
+      "id": "flyer-bet",
+      "name": "11/08 betcover!! · 香港",
+      "showIds": [
+        "recap-1108"
+      ],
+      "src": "posters/01-bet.webp",
+      "source": "https://timable.com/hk/zh/event/6a545ace7cf1fb0d6e0b0765/betcover-new-portrait-tour-%E5%B7%A1%E8%BF%B4%E6%BC%94%E5%94%B1%E6%9C%83"
+    },
+    {
+      "id": "flyer-oaiko",
+      "name": "12/06 oaiko fes winter 2026",
+      "showIds": [
+        "recap-1206"
+      ],
+      "src": "posters/02-oaiko.jpg",
+      "source": "https://shibuya-fows.jp/events/40601",
+      "crop": {
+        "x": 50,
+        "y": 26,
+        "zoom": 1
+      }
+    },
+    {
+      "id": "flyer-sync1",
+      "name": "04/11 SYNCHRONICITY",
+      "showIds": [
+        "recap-0411"
+      ],
+      "src": "posters/03-sync1.jpg",
+      "source": "https://synchronicity.tv/festival/news/260312/",
+      "crop": {
+        "x": 42,
+        "y": 50,
+        "zoom": 1
+      }
+    },
+    {
+      "id": "flyer-ivy2",
+      "name": "11/07 iVy",
+      "showIds": [
+        "recap-1107"
+      ],
+      "src": "posters/04-ivy2.webp",
+      "source": "https://gigzine.live/en/events/ivy-lucid-express-live-in-hk-07-11-26"
+    },
+    {
+      "id": "flyer-can1",
+      "name": "04/18 CAN FESTIVAL",
+      "showIds": [
+        "recap-0418"
+      ],
+      "src": "posters/05-can1.jpg",
+      "source": "https://www.sina.cn/news/detail/5278181582179382.html",
+      "crop": {
+        "x": 50,
+        "y": 27,
+        "zoom": 1
+      }
+    },
+    {
+      "id": "flyer-302375",
+      "name": "08/02 鼠鼠鼠",
+      "showIds": [
+        "recap-0802"
+      ],
+      "src": "posters/06-302375.jpg",
+      "source": "https://www.showstart.com/event/302375",
+      "keepWhole": true
+    },
+    {
+      "id": "flyer-287395",
+      "name": "03/28 Oneohtrix Point Never",
+      "showIds": [
+        "recap-0328"
+      ],
+      "src": "posters/07-287395.jpg",
+      "source": "https://www.showstart.com/event/287395",
+      "crop": {
+        "x": 50,
+        "y": 3.55,
+        "zoom": 1
+      }
+    },
+    {
+      "id": "flyer-296523",
+      "name": "07/31 Friko",
+      "showIds": [
+        "recap-0731"
+      ],
+      "src": "posters/08-296523.jpg",
+      "source": "https://www.showstart.com/event/296523"
+    },
+    {
+      "id": "flyer-313408",
+      "name": "12/19 Fayzz / Shanghai Qiutian",
+      "showIds": [
+        "recap-1219"
+      ],
+      "src": "posters/09-313408.jpg",
+      "source": "https://www.showstart.com/event/313408",
+      "crop": {
+        "x": 50,
+        "y": 16,
+        "zoom": 1
+      }
+    },
+    {
+      "id": "flyer-shimo",
+      "name": "12/05 下北沢にて’26",
+      "showIds": [
+        "recap-1205"
+      ],
+      "src": "posters/10-shimo.jpg",
+      "source": "https://news.joysound.com/article/679313"
+    },
+    {
+      "id": "flyer-313988",
+      "name": "12/03 Jane Remover",
+      "showIds": [
+        "recap-1203"
+      ],
+      "src": "posters/11-313988.jpg",
+      "source": "https://www.showstart.com/event/313988"
+    },
+    {
+      "id": "flyer-283149",
+      "name": "03/01 Mac DeMarco",
+      "showIds": [
+        "recap-0301"
+      ],
+      "src": "posters/12-283149.jpg",
+      "source": "https://www.showstart.com/event/283149"
+    },
+    {
+      "id": "flyer-310153",
+      "name": "11/21 LEPYUTIN / 卧轨的火车 / Black Country, New Road",
+      "showIds": [
+        "recap-1121"
+      ],
+      "src": "posters/13-310153.jpg",
+      "source": "https://www.showstart.com/event/310153",
+      "crop": {
+        "x": 50,
+        "y": 18,
+        "zoom": 1
+      }
+    },
+    {
+      "id": "flyer-307892",
+      "name": "10/03 泡泡岛音乐与艺术节",
+      "showIds": [
+        "recap-1003"
+      ],
+      "src": "posters/14-307892.jpg",
+      "source": "https://www.showstart.com/event/307892"
+    },
+    {
+      "id": "flyer-293882",
+      "name": "08/01 American Football",
+      "showIds": [
+        "recap-0801"
+      ],
+      "src": "posters/15-293882.png",
+      "source": "https://www.showstart.com/event/293882",
+      "crop": {
+        "x": 50,
+        "y": 0.3,
+        "zoom": 1.13
+      }
+    },
+    {
+      "id": "flyer-307141",
+      "name": "09/04 handycam / 孙晓凡",
+      "showIds": [
+        "recap-0904"
+      ],
+      "src": "posters/16-307141.jpg",
+      "source": "https://www.showstart.com/event/307141"
+    },
+    {
+      "id": "flyer-gezan",
+      "name": "03/14 GEZAN",
+      "showIds": [
+        "recap-0314"
+      ],
+      "src": "posters/17-gezan.jpg",
+      "source": "https://gezan.net/2025/03/23/gezan%E3%80%81%E5%88%9D%E3%81%A8%E3%81%AA%E3%82%8B%E6%97%A5%E6%9C%AC%E6%AD%A6%E9%81%93%E9%A4%A8%E3%81%A7%E3%81%AE%E5%8D%98%E7%8B%AC%E5%85%AC%E6%BC%94%E3%80%8E%E7%8B%AC%E7%82%8E%E3%80%8F%E3%81%A8/",
+      "crop": {
+        "x": 50,
+        "y": 30,
+        "zoom": 1
+      }
+    },
+    {
+      "id": "flyer-311505",
+      "name": "10/17 Can Festival PT.2",
+      "showIds": [
+        "recap-1017"
+      ],
+      "src": "posters/18-311505.jpg",
+      "source": "https://www.showstart.com/event/311505",
+      "crop": {
+        "x": 50,
+        "y": 0,
+        "zoom": 1
+      }
+    },
+    {
+      "id": "flyer-289817",
+      "name": "02/28 宝宝盘 Pu Poo Platter / zuho",
+      "showIds": [
+        "recap-0228"
+      ],
+      "src": "posters/19-289817.jpg",
+      "source": "https://www.showstart.com/event/289817"
+    },
+    {
+      "id": "flyer-kyo",
+      "name": "01/10 京 英一",
+      "showIds": [
+        "recap-0110"
+      ],
+      "src": "posters/20-kyo.jpg",
+      "source": "https://note.com/eiichi_kyo/n/na3c37335bdd6",
+      "crop": {
+        "x": 26,
+        "y": 0,
+        "zoom": 1.53
+      }
+    },
+    {
+      "id": "flyer-304926",
+      "name": "09/13 Eli's Ladder",
+      "showIds": [
+        "recap-0913"
+      ],
+      "src": "posters/21-304926.jpg",
+      "source": "https://www.showstart.com/event/304926"
+    },
+    {
+      "id": "flyer-291527",
+      "name": "04/30 Black Country, New Road",
+      "showIds": [
+        "recap-0430"
+      ],
+      "src": "posters/22-291527.jpg",
+      "source": "https://www.showstart.com/event/291527"
+    },
+    {
+      "id": "flyer-306815",
+      "name": "09/27 广州超级草莓音乐节",
+      "showIds": [
+        "recap-0927"
+      ],
+      "src": "posters/23-306815.jpg",
+      "source": "https://www.showstart.com/event/306815"
+    },
+    {
+      "id": "flyer-286629",
+      "name": "02/03 whetherday / The Farmers 農夫 / 返校日",
+      "showIds": [
+        "recap-0203"
+      ],
+      "src": "posters/24-286629.jpg",
+      "source": "https://www.showstart.com/event/286629"
+    },
+    {
+      "id": "flyer-pao",
+      "name": "10/04 泡泡岛音乐与艺术节",
+      "showIds": [
+        "recap-1004"
+      ],
+      "src": "posters/25-pao.jpg",
+      "source": "https://www.sina.cn/news/detail/5336110931641389.html",
+      "crop": {
+        "x": 50,
+        "y": 0,
+        "zoom": 1
+      }
+    },
+    {
+      "id": "flyer-306184",
+      "name": "08/27 Racing Mount Pleasant / 蛙池",
+      "showIds": [
+        "recap-0827"
+      ],
+      "src": "posters/26-306184.jpg",
+      "source": "https://www.showstart.com/event/306184"
+    },
+    {
+      "id": "flyer-rabbit",
+      "name": "03/07 小南瓜 x v是兔子wishtoday",
+      "showIds": [
+        "recap-0307"
+      ],
+      "src": "posters/27-rabbit.jpg",
+      "source": "https://www.sina.cn/news/detail/5270602218998518.html",
+      "crop": {
+        "x": 50,
+        "y": 6,
+        "zoom": 1
+      }
+    },
+    {
+      "id": "flyer-sync2",
+      "name": "04/12 SYNCHRONICITY",
+      "showIds": [
+        "recap-0412"
+      ],
+      "src": "posters/28-sync2.jpg",
+      "source": "https://www.wordsrecordings.com/post/20260225-rega",
+      "crop": {
+        "x": 48,
+        "y": 50,
+        "zoom": 1
+      }
+    },
+    {
+      "id": "flyer-310145",
+      "name": "10/23 夏日麽麽茶",
+      "showIds": [
+        "recap-1023"
+      ],
+      "src": "posters/29-310145.jpg",
+      "source": "https://www.showstart.com/event/310145"
+    },
+    {
+      "id": "flyer-can2",
+      "name": "04/19 CAN FESTIVAL",
+      "showIds": [
+        "recap-0419"
+      ],
+      "src": "posters/30-can2.jpg",
+      "source": "https://www.sina.cn/news/detail/5282145660569890.html"
+    },
+    {
+      "id": "flyer-294370",
+      "name": "06/06 凛歌室内音乐节",
+      "showIds": [
+        "recap-0606"
+      ],
+      "src": "posters/31-294370.jpg",
+      "source": "https://www.sina.cn/news/detail/5276045130858931.html",
+      "crop": {
+        "x": 50,
+        "y": 60,
+        "zoom": 1
+      }
+    },
+    {
+      "id": "flyer-garage",
+      "name": "09/06 postmodernhippie / yooha! / whetherday",
+      "showIds": [
+        "recap-0906"
+      ],
+      "src": "posters/32-garage.png",
+      "crop": {
+        "x": 50,
+        "y": 28,
+        "zoom": 1
+      }
+    }
+  ]
+}

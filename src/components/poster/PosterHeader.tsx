@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { HeaderVariant, ProfileMeta } from '../../types/zine';
 import {
   extractEvidenceCode,
@@ -6,11 +7,12 @@ import {
 } from '../../utils/posterFormat';
 
 interface PosterHeaderProps {
+  title: ReactNode;
   variant: HeaderVariant;
   meta: ProfileMeta;
 }
 
-export function PosterHeader({ variant, meta }: PosterHeaderProps) {
+export function PosterHeader({ variant, meta, title }: PosterHeaderProps) {
   if (variant === 'none') return null;
 
   if (variant === 'objects-clinical') {
@@ -20,7 +22,7 @@ export function PosterHeader({ variant, meta }: PosterHeaderProps) {
           <span className="obj-micro-glyph">o</span>
         </div>
         <div className="phead-obj-clinical-center">
-          <h2 className="phead-obj-clinical-title">{meta.title}</h2>
+          <h2 className="phead-obj-clinical-title">{title}</h2>
           <div className="phead-obj-clinical-date">
             {formatShortDateCode(meta)}
             {meta.author ? ` · ${meta.author.toUpperCase()}` : ''}
@@ -41,7 +43,7 @@ export function PosterHeader({ variant, meta }: PosterHeaderProps) {
         </div>
         <div className="phead-obj-cmyk-body">
           <div className="phead-obj-cmyk-top">
-            <h2 className="phead-obj-cmyk-title">{meta.title}</h2>
+            <h2 className="phead-obj-cmyk-title">{title}</h2>
             <span className="phead-obj-cmyk-ver">{formatCatalogVersion(meta.issueNumber)}</span>
           </div>
           <div className="phead-obj-cmyk-meta">
@@ -71,7 +73,7 @@ export function PosterHeader({ variant, meta }: PosterHeaderProps) {
         </div>
         <div className="phead-obj-ev-main">
           <span className="phead-obj-ev-pill">OBJECT ARCHIVE · {meta.year}</span>
-          <h2 className="phead-obj-ev-title">{meta.title}</h2>
+          <h2 className="phead-obj-ev-title">{title}</h2>
         </div>
         <div className="phead-obj-ev-tag">
           <span>v{formatCatalogVersion(meta.issueNumber)}</span>
@@ -89,7 +91,7 @@ export function PosterHeader({ variant, meta }: PosterHeaderProps) {
           <div className="phead-minimal-kicker">
             ECHOES · {meta.year} · {meta.issueNumber}
           </div>
-          <h2 className="phead-minimal-title">{meta.title}</h2>
+          <h2 className="phead-minimal-title">{title}</h2>
         </div>
         <div className="phead-minimal-right">
           <div>{meta.subtitle}</div>
@@ -106,7 +108,7 @@ export function PosterHeader({ variant, meta }: PosterHeaderProps) {
           <div className="phead-ticket-eyebrow">
             ADMIT ONE · ANNUAL EDITION · {meta.issueNumber}
           </div>
-          <h2 className="phead-ticket-title">{meta.title}</h2>
+          <h2 className="phead-ticket-title">{title}</h2>
           <div className="phead-ticket-sub">{meta.subtitle}</div>
         </div>
         <div className="phead-ticket-stub">
@@ -129,7 +131,7 @@ export function PosterHeader({ variant, meta }: PosterHeaderProps) {
             <div>{meta.statsText}</div>
           </div>
         </div>
-        <h2 className="phead-bold-title">{meta.title}</h2>
+        <h2 className="phead-bold-title">{title}</h2>
       </header>
     );
   }
@@ -142,7 +144,7 @@ export function PosterHeader({ variant, meta }: PosterHeaderProps) {
         <span>CURATED BY {meta.author.toUpperCase()}</span>
       </div>
       <div className="phead-masthead-grid">
-        <h2 className="phead-masthead-title">{meta.title}</h2>
+        <h2 className="phead-masthead-title">{title}</h2>
         <div className="phead-masthead-year">{meta.year}</div>
       </div>
       <div className="phead-masthead-sub">

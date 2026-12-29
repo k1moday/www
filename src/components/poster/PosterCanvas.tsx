@@ -1,3 +1,6 @@
+import { ArtTitle } from './ArtTitle';
+import { isEdition } from '../../data/editions';
+import { EditionHeader } from './EditionHeader';
 import { useEffect, useState, type CSSProperties, type RefObject } from 'react';
 import type { LivePhoto, ZineDocument } from '../../types/zine';
 import { loadNoiseTextureUrl } from '../../utils/noiseTexture';
@@ -9,14 +12,13 @@ import {
 import { PosterHeader } from './PosterHeader';
 import { AlbumSection } from './AlbumSection';
 import { LiveSection } from './LiveSection';
+import { SignalCable } from './LiveCoda';
 import { PosterFooter } from './PosterFooter';
 
 interface PosterCanvasProps {
   doc: ZineDocument;
   extractedAccent: string;
   posterRef?: RefObject<HTMLDivElement | null>;
-  albumExportRef?: RefObject<HTMLDivElement | null>;
-  liveExportRef?: RefObject<HTMLDivElement | null>;
   onSelectAlbum?: (id: string) => void;
   onSelectLive?: (id: string) => void;
   onPhotoClick?: (showId: string, photo: LivePhoto) => void;
@@ -27,8 +29,6 @@ export function PosterCanvas({
   doc,
   extractedAccent,
   posterRef,
-  albumExportRef,
-  liveExportRef,
   onSelectAlbum,
   onSelectLive,
   onPhotoClick,
@@ -47,7 +47,7 @@ export function PosterCanvas({
     };
   }, []);
 
-  const isDarkTheme = settings.theme === 'club-noir';
+  const isDarkTheme = settings.theme === 'club-noir' || settings.theme === 'blue-hour';
   const isObjectsTheme = settings.theme === 'system-objects';
   const effectiveAccent =
     settings.accentMode === 'custom'
@@ -62,12 +62,13 @@ export function PosterCanvas({
 
   const grainOpacity = (settings.grainIntensity / 100) * (isDarkTheme ? 0.22 : 0.3);
 
-  const showAlbums = viewMode === 'combined' || viewMode === 'albums';
-  const showLives = viewMode === 'combined' || viewMode === 'lives';
+  const showAlbums = viewMode === 'albums';
+  const showLives = viewMode === 'lives';
   const useInlineCompactHeader =
     viewMode === 'albums' &&
     settings.albumLayout === 'compact-index' &&
     settings.compactInlineTitle;
+  const title = <ArtTitle text={meta.title} settings={settings} />;
   const isFullBleed =
     settings.headerVariant === 'none' &&
     (isObjectsTheme || (showLives && settings.liveLayout === 'cinema-strips'));
@@ -83,6 +84,8 @@ export function PosterCanvas({
       id="echoes-poster-canvas"
       className="poster-canvas"
       data-theme={settings.theme}
+      data-bits={settings.theme === 'playbook' && (settings.paperBits ?? true) || undefined}
+      data-edition={isEdition(settings.theme) || undefined}
       data-ratio={settings.canvasRatio}
       data-mode={viewMode}
       data-header={settings.headerVariant}
@@ -116,13 +119,18 @@ export function PosterCanvas({
         ))}
 
       <div className="poster-inner">
-        {!useInlineCompactHeader && <PosterHeader variant={settings.headerVariant} meta={meta} />}
+        {!useInlineCompactHeader && (
+          isEdition(settings.theme) && settings.headerVariant === 'masthead'
+            ? <EditionHeader doc={doc} />
+            : <PosterHeader variant={settings.headerVariant} meta={meta} title={title} />
+        )}
 
         <div className="poster-main-sections">
           {showAlbums && (
-            <div ref={albumExportRef} className="poster-albums-slot">
+            <div className="poster-albums-slot">
               <AlbumSection
                 albums={albums}
+                inlineTitle={title}
                 sectionIndex="01"
                 sectionTitle={meta.albumSectionTitle}
                 layout={settings.albumLayout}
@@ -133,8 +141,6 @@ export function PosterCanvas({
                 showTracklistSide={settings.showTracklistSide}
                 fields={settings.albumFields}
                 inlineHeaderMeta={useInlineCompactHeader ? meta : undefined}
-                canvasRatio={settings.canvasRatio}
-                viewMode={viewMode}
                 headerVariant={settings.headerVariant}
                 minimalChrome={settings.headerVariant === 'none'}
                 onSelectAlbum={onSelectAlbum}
@@ -143,10 +149,10 @@ export function PosterCanvas({
           )}
 
           {showLives && (
-            <div ref={liveExportRef} className="poster-lives-slot">
+            <div className="poster-lives-slot">
               <LiveSection
                 liveShows={liveShows}
-                sectionIndex={showAlbums ? '02' : '01'}
+                sectionIndex="01"
                 sectionTitle={meta.liveSectionTitle}
                 layout={settings.liveLayout}
                 rankMode={settings.liveRankMode}
@@ -162,6 +168,9 @@ export function PosterCanvas({
           )}
         </div>
 
+        {showLives && settings.theme === 'signal' && settings.pictureSide !== 'hidden' &&
+          settings.headerVariant === 'masthead' && settings.footerVariant === 'minimal-sign' &&
+          <SignalCable />}
         <PosterFooter variant={settings.footerVariant} meta={meta} hideTitle={useInlineCompactHeader} />
       </div>
 

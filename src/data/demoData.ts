@@ -1,18 +1,19 @@
+import { editions, editionSettings, signalTitle } from './editions';
 import type { ZineDocument } from '../types/zine';
 import { SAMPLE_ALBUM_COVERS, SAMPLE_STAGE_PHOTOS } from './sampleAssets';
 
 export const DEMO_ZINE_DOCUMENT: ZineDocument = {
-  viewMode: 'combined',
+  viewMode: 'albums',
   meta: {
     year: '2026',
     issueNumber: 'NO. 04',
-    title: '年度听觉与现场档案',
-    subtitle: 'TWELVE RECORDS & THREE NIGHTS WORTH KEEPING',
+    title: signalTitle,
+    subtitle: 'RECORDS WORTH KEEPING',
     author: 'k1mo',
     signatureLine: 'Curated by k1mo · Tokyo / Shanghai · Dec 2026',
     albumSectionTitle: '年度专辑',
     liveSectionTitle: '年度现场',
-    statsText: '12 ALBUMS · 3 SHOWS · 10 FRAMES',
+    statsText: '12 ALBUMS',
   },
   albums: [
     {
@@ -303,26 +304,11 @@ export const DEMO_ZINE_DOCUMENT: ZineDocument = {
     },
   ],
   settings: {
-    theme: 'acid-print',
-    headerVariant: 'masthead',
-    albumLayout: 'compact-index',
-    recordWallCols: 4,
+    ...editionSettings(editions[0]),
     albumStartRank: 1,
-    compactListCols: 'auto',
-    compactInlineTitle: true,
     compactShowExtras: false,
-    showTracklistSide: false,
-    liveLayout: 'photobook',
     liveRankMode: 'ranked',
-    photoFrame: 'clean',
-    photoFilter: 'film-warm',
-    footerVariant: 'wax-stamp',
     canvasRatio: 'auto',
-    accentMode: 'custom',
-    customAccent: '#FF4218',
-    grainIntensity: 18,
-    showAmbientGlow: false,
-    showGraphicMarks: true,
     albumFields: {
       artist: true,
       year: true,
@@ -351,8 +337,7 @@ export function createBlankZineDocument(): ZineDocument {
     ...DEMO_ZINE_DOCUMENT,
     meta: {
       ...DEMO_ZINE_DOCUMENT.meta,
-      title: '年度听觉与现场档案',
-      statsText: '0 ALBUMS · 0 SHOWS · 0 FRAMES',
+      statsText: '0 ALBUMS',
     },
     albums: [],
     liveShows: [],

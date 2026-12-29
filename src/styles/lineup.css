@@ -1,0 +1,95 @@
+/* Text-only year recap */
+.archive-print.print-lineup {
+  padding: 25px 18px 0;
+  background: linear-gradient(120deg, #f1f3f8, #e5e9f2 70%, #edf0f7);
+  color: #252f43;
+}
+.recap-title {
+  font: 310 69px/1.23 var(--font-clinical);
+  letter-spacing: .022em;
+  border-bottom: 1px solid;
+  overflow-wrap: anywhere;
+}
+.print-lineup .recap-total { justify-content: flex-start; gap: 12px; font-size: 49px; font-weight: 320; margin-bottom: 11px; }
+.recap-total span, .recap-band { font: 420 11px/1.4 var(--font-clinical); letter-spacing: .2em; }
+.recap-band { background: #252f43; color: #fff; padding: 7px 14px; gap: 16px; }
+.recap-list { margin: 14px 0 34px; position: relative; }
+.recap-entry { width: 100%; }
+.recap-list[data-mode="columns"] .recap-entry { position: absolute; left: 0; width: 369px; }
+.recap-date { font: 400 15px/1.8 var(--font-clinical); color: #66728a; letter-spacing: .07em; }
+.recap-date time { overflow-wrap: anywhere; }
+.recap-date span { border: 1px solid; padding: 0 3px; font-size: 10px; line-height: 1.25; letter-spacing: .08em; }
+.recap-block {
+  color: #fff;
+  background: #1caaaf;
+  position: relative;
+  padding: 13px 29px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+[data-column="1"] .recap-block,
+[data-column="3"] .recap-block,
+.recap-list:where([data-mode="stack"], [data-mode="trio"]) .recap-entry:where(:nth-child(even)) .recap-block { background: #6193ce; }
+.recap-block svg {
+  position: absolute; right: 6px; top: calc(50% - 9.5px);
+  padding: 2px; border-radius: 50%; border: 1px solid;
+}
+.recap-names {
+  display: block;
+  text-align: center; text-wrap: balance;
+  font: 580 20px/1.23 var(--font-clinical);
+}
+.recap-artist { display: inline-block; max-width: 100%; vertical-align: baseline; }
+.recap-names i { font: inherit; }
+.recap-names b { font-weight: 630; }
+.recap-names b[data-emphasis="true"] { font-size: 1.27em; font-weight: 760; letter-spacing: -.015em; }
+.recap-location { font-size: 14px; margin-top: 4px; text-wrap: balance; }
+footer.recap-band { margin: 0 -18px; font-size: 11px; letter-spacing: .08em; padding: 9px 18px; }
+
+/* A short list gets a full-width opener, with two side-by-side dates for a trio. */
+.recap-list[data-mode="trio"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 6px; }
+.recap-list[data-mode="trio"] .recap-entry { display: flex; flex-direction: column; align-items: stretch; }
+.recap-list[data-mode="trio"] .recap-entry:first-child { grid-column: 1 / -1; }
+.recap-list[data-mode="stack"] .recap-entry + .recap-entry { margin-top: 12px; }
+.recap-list:is([data-mode="stack"], [data-mode="trio"]) .recap-date { font-size: 18px; }
+.recap-list:is([data-mode="stack"], [data-mode="trio"]) .recap-block {
+  display: flex; flex-direction: column; justify-content: center;
+  min-height: 144px; flex: 1; padding-block: 22px;
+}
+.recap-list:is([data-mode="stack"], [data-mode="trio"]) .recap-location { font-size: 17px; }
+.recap-list[data-mode="stack"] .recap-block,
+.recap-list[data-mode="trio"] .recap-entry:first-child .recap-block {
+  min-height: 174px;
+}
+.recap-list[data-mode="stack"] .recap-names,
+.recap-list[data-mode="trio"] .recap-entry:first-child .recap-names { font-size: 30px; }
+.recap-intro[data-wide="true"] {
+  display: flex; justify-content: space-between; align-items: center; padding: 3px 0 19px;
+}
+.recap-intro[data-wide="true"] .recap-title { border: none; font-size: 80px; }
+.recap-intro[data-wide="true"] .recap-total { font-size: 72px; margin: 0; }
+.recap-intro[data-wide="true"] .recap-total span { font-size: 13px; }
+.recap-intro[data-wide="true"] ~ .recap-band { font-size: 14px; }
+[data-column="2"] .recap-block { background: #2e92b6; }
+[data-column="3"] .recap-block { background: #547bc2; }
+.recap-list .recap-entry .recap-block:has(.recap-poster) {
+  min-height: 156px; padding: 10px 21px 10px 128px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.recap-poster { position: absolute; inset: 0 auto 0 0; margin: auto 0; width: 117px; height: 156px; overflow: hidden; }
+.recap-block:has(.recap-poster) .recap-names { font-size: 17px; }
+.recap-block:has(.recap-poster) .recap-names:has(> span:nth-child(7)) {
+  font-size: 15px; line-height: 1.17;
+}
+.recap-block:has(.recap-poster) .recap-names:has(> span:nth-child(7)) b[data-emphasis="true"] {
+  font-size: 1.16em;
+}
+.recap-block:has(.recap-poster) svg { top: 5px; right: 4px; width: 15px; height: 15px; }
+.recap-block:has(.recap-poster) .recap-location { font-size: 13px; }
+.recap-list[data-mode="rows"] { display: grid; gap: 8px 6px; }
+.recap-list[data-mode="rows"] .recap-entry { display: flex; flex-direction: column; align-items: stretch; }
+.recap-list[data-mode="rows"] .recap-block {
+  flex: 1; display: flex; flex-direction: column; justify-content: center;
+}
+.recap-list[data-mode="rows"] .recap-block:not(:has(.recap-poster)) { min-height: 96px; }
+.recap-list[data-mode="rows"] .recap-date { font-size: 17px; }

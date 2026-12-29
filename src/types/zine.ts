@@ -1,6 +1,9 @@
-export type ViewMode = 'combined' | 'albums' | 'lives';
+import type { Edition } from '../data/editions';
+
+export type ViewMode = 'albums' | 'lives';
 
 export type PosterTheme =
+  | Edition['theme']
   | 'acid-print'
   | 'club-noir'
   | 'cd-obi'
@@ -93,6 +96,8 @@ export interface LivePhoto {
 }
 
 export interface LiveShowItem {
+  hasPhotoRecord?: boolean;
+  featuredArtists?: string[];
   id: string;
   title: string;
   artists: string[];
@@ -112,6 +117,7 @@ export interface ProfileMeta {
   year: string;
   issueNumber: string;
   title: string;
+  titleEdited?: boolean;
   subtitle: string;
   author: string;
   signatureLine: string;
@@ -142,9 +148,36 @@ export interface LiveFieldToggles {
   photoCaptions: boolean;
 }
 
+export type DissolvePattern = 'notch' | 'dust' | 'offset' | 'space';
+
 export interface PosterSettings {
+  titleFace?: 'original' | 'cutout' | 'ink' | 'fine' | 'xiaowei' | 'matataki';
+  titleEffect?: 'plain' | 'outline' | 'echo' | 'glitch' | 'dissolve';
+  sliceDepth?: number;
+  dissolvePattern?: DissolvePattern;
+  dissolveSeed?: number;
+  titleScale?: number;
+  titleSpacing?: number;
+  titleAngle?: number;
+  pictureSide?: 'left' | 'center' | 'right' | 'hidden';
+  pictureSize?: number;
+  paperBits?: boolean;
   theme: PosterTheme;
   headerVariant: HeaderVariant;
+  albumPage?: 'classic' | 'grid';
+  albumPageSize?: 9 | 12 | 16 | 20 | 25;
+  livePage?: 'squares' | 'lineup' | 'flyers' | 'classic';
+  livePaper?: 'signal' | 'portrait' | 'original';
+  squareOrder?: 'manual' | 'date';
+  lineupFlow?: 'rows' | 'columns';
+  lineupColumns?: 2 | 3 | 4 | 5;
+  lineupWithArt?: boolean;
+  lineupArtistCount?: number;
+  lineupOrder?: 'manual' | 'date' | 'flyers';
+  mainPhotoOnly?: boolean;
+  squareCaption?: 'artist' | 'title';
+  flyerFit?: 'cover' | 'contain';
+  flyerLayout?: 'cascade' | 'even';
   albumLayout: AlbumLayout;
   recordWallCols: 3 | 4 | 5;
   albumStartRank: number;
@@ -167,7 +200,18 @@ export interface PosterSettings {
   liveFields: LiveFieldToggles;
 }
 
+export interface Flyer {
+  showIds?: string[];
+  keepWhole?: boolean;
+  crop?: { x: number; y: number; zoom: number };
+  id: string;
+  name: string;
+  src: string;
+}
+
 export interface ZineDocument {
+  otherPage?: { settings: PosterSettings; meta: ProfileMeta };
+  flyers?: Flyer[];
   viewMode: ViewMode;
   meta: ProfileMeta;
   albums: AlbumItem[];

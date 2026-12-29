@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
+/design/live-2026/import.json
 
 # Editor directories and files
 .vscode/*

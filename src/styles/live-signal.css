@@ -1,0 +1,304 @@
+/* A small live edition of the Signal cover. Measurements follow the paper,
+   never the studio viewport. The body retains 375px tracks for column packing. */
+.archive-print[data-signal-live] {
+  container-type: inline-size;
+  --ink: #171720;
+  --blue: #4558d9;
+  --p-accent: var(--blue);
+  --rule: #c7cbdf;
+  --margin: clamp(12px, 1.1cqw, 20px);
+  --folio: clamp(14px, 1.5cqw, 19px);
+  color: var(--ink);
+  background: white;
+  padding-top: 0;
+}
+[data-signal-live].archive-print .signal-imprint {
+  position: relative;
+  justify-content: space-between;
+  padding: clamp(26px, 3.4cqw, 46px) var(--margin) 0;
+  font-size: var(--folio);
+  letter-spacing: .09em;
+  overflow-wrap: anywhere;
+}
+[data-signal-live].archive-print .signal-imprint::after {
+  width: 1em;
+  height: 1em;
+}
+.archive-print .signal-spread {
+  margin: 1.7cqw auto 0;
+  max-width: 1240px;
+  padding-inline: 4cqw;
+}
+.archive-print .signal-portrait {
+  width: 49%;
+  transform: translateX(1%);
+}
+.archive-print .signal-type { text-align: center; padding: 3cqw 0; }
+.archive-print .signal-year {
+  font-size: clamp(35px, 4.7cqw, 68px);
+  letter-spacing: .085em;
+  overflow-wrap: anywhere;
+}
+.archive-print .signal-type h2:has(.art-title) {
+  margin: .23em 0 0;
+  font-size: min(8.7cqw, 114px);
+}
+.archive-print .signal-type .art-title { padding-left: var(--title-tracking); }
+.archive-print .signal-trace {
+  margin: min(2.9cqw, 33px) auto 0;
+  height: clamp(3px, .38cqw, 5px);
+  width: 40%;
+}
+.archive-print .signal-sub {
+  margin: min(2.5cqw, 30px) auto 0;
+  font-size: clamp(14px, 1.65cqw, 20px);
+  letter-spacing: .1em;
+  overflow-wrap: anywhere;
+}
+.live-totals {
+  display: flex;
+  align-items: center;
+  gap: 4cqw;
+  margin: 1.4cqw var(--margin) 0;
+  padding: clamp(13px, 1.6cqw, 20px) 0;
+  border-block: 1.5px solid;
+  font: 450 var(--folio)/1.2 var(--font-mono);
+  letter-spacing: .08em;
+}
+.live-totals h3 {
+  flex: 1;
+  margin: 0;
+  font: 500 clamp(23px, 2.8cqw, 34px)/1.35 'Noto Serif SC', 'Songti SC', SimSun, serif;
+  letter-spacing: .18em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.live-totals span { white-space: nowrap; }
+.live-totals b { font: 500 1.58em/1 var(--font-mono); color: var(--blue); }
+
+/* Numbered set list. The little fragments pick up the earphones' colours. */
+.archive-print[data-signal-live] .recap-list { margin: 0 0 18px; row-gap: 0; }
+.archive-print[data-signal-live] .recap-entry {
+  padding: 20px var(--margin) 15px;
+  --fragment: #b2acfc;
+}
+[data-signal-live] .recap-entry:nth-child(4n + 2) { --fragment: #8fdffb; }
+[data-signal-live] .recap-entry:nth-child(4n + 3) { --fragment: #ffd952; }
+[data-signal-live] .recap-entry:nth-child(4n) { --fragment: #ff96ad; }
+.archive-print[data-signal-live] .recap-date {
+  gap: 11px;
+  padding: 0 0 10px;
+  font: 450 18px/1.3 var(--font-mono);
+  letter-spacing: .05em;
+  color: var(--ink);
+}
+[data-signal-live] .recap-date b, [data-signal-live] .log-info b {
+  font: 400 28px/1 'Rubik Glitch', var(--font-mono);
+  letter-spacing: .045em;
+  color: var(--blue);
+}
+[data-signal-live] .recap-date::after {
+  content: "";
+  flex: 1;
+  min-width: 40px;
+  height: 6px;
+  background:
+    linear-gradient(var(--fragment) 0 0) left top / 12% 3px no-repeat,
+    linear-gradient(var(--fragment) 0 0) 17% bottom / 4% 2px no-repeat,
+    linear-gradient(90deg, transparent 11%, var(--rule) 11%) center / 100% 1px no-repeat;
+}
+[data-signal-live] .recap-date time { order: 2; }
+[data-signal-live] .recap-date span {
+  order: 1;
+  color: #565b77;
+  font-size: 12px;
+  border: 0;
+  letter-spacing: .04em;
+}
+[data-signal-live] .recap-date svg { order: 3; flex: none; color: #626681; }
+.archive-print[data-signal-live] .recap-entry .recap-block {
+  color: var(--ink);
+  background: #f7f7ff;
+  padding-inline: 14px;
+}
+/* Text-only tickets borrow the CD rings and trailing pixels of the cover. */
+[data-signal-live] .recap-block:not(:has(.recap-poster)) {
+  isolation: isolate;
+  overflow: hidden;
+}
+[data-signal-live] .recap-block:not(:has(.recap-poster))::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -58px;
+  bottom: -64px;
+  width: 151px;
+  height: 151px;
+  border-radius: 50%;
+  opacity: .31;
+  background:
+    radial-gradient(circle, #f7f7ff 9%, #a5acdb 10%, transparent 11% 19%, #a5acdb 20%, transparent 21%),
+    repeating-radial-gradient(circle, transparent 0 3px, #a2a4df80 3px 4px),
+    conic-gradient(#c6c6ff, #fff, var(--fragment), #d6d4f5, #c6c6ff);
+}
+[data-signal-live] .recap-block:not(:has(.recap-poster))::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  top: 0;
+  width: 78px;
+  height: 40px;
+  opacity: .6;
+  background:
+    linear-gradient(var(--fragment) 0 0) right 16px / 41px 4px no-repeat,
+    linear-gradient(#afb6ff 0 0) 37px 21px / 12px 2px no-repeat,
+    linear-gradient(#ff99ab 0 0) 16px 18px / 7px 1px no-repeat,
+    repeating-linear-gradient(90deg, #cacaef 0 1px, transparent 1px 3px) right top / 25px 100% no-repeat;
+}
+.archive-print[data-signal-live] .recap-entry .recap-block:has(.recap-poster) {
+  padding: 8px 4px 8px 130px;
+  background: white;
+  text-align: left;
+}
+[data-signal-live] .recap-poster { background: #f3f3fd; }
+[data-signal-live] .recap-names { line-height: 1.28; }
+[data-signal-live] .recap-poster + .recap-names { text-align: left; }
+[data-signal-live] .recap-names b { font-weight: 540; }
+[data-signal-live] .recap-names b[data-emphasis="true"] { font-weight: 720; }
+[data-signal-live] .recap-names i { color: var(--blue); font-weight: 400; }
+[data-signal-live] .recap-block .recap-location {
+  font: 430 15px/1.4 var(--font-clinical);
+  margin-top: 10px;
+  color: #555975;
+}
+[data-signal-live] .recap-block:has(.recap-poster) .recap-location { font-size: 14px; }
+[data-signal-live] .recap-block:has(.recap-poster) .recap-names:has(> span:nth-child(7)) {
+  line-height: 1.3;
+}
+[data-signal-live] .recap-list:is([data-mode="trio"], [data-mode="stack"]) .recap-entry { margin: 0; }
+[data-signal-live] .recap-list[data-mode="trio"] .recap-entry:first-child .recap-block:not(:has(.recap-poster)) .recap-names { font-size: 33px; }
+
+/* Photo sheets keep the header short enough for a whole page in the studio. */
+.print-squares[data-signal-live] .signal-imprint { padding: 22px 0 0; }
+.print-squares .signal-spread { margin-top: 0; padding: 0 66px 6px; gap: 12px; }
+.print-squares .signal-portrait { width: 35%; }
+.print-squares .signal-year { font-size: 27px; }
+.print-squares .signal-type h2:has(.art-title) { font-size: 51px; margin-top: 9px; }
+.print-squares .signal-trace { margin-top: 12px; width: 110px; }
+.print-squares .signal-sub { margin-top: 10px; font-size: 17px; letter-spacing: .2em; }
+.print-squares[data-signal-live] .log-row { border-top: 1px solid var(--rule); }
+.print-squares[data-signal-live] .log-row:first-of-type { border-color: var(--ink); }
+.print-squares[data-signal-live] .log-info b { font-size: 35px; }
+.print-squares[data-signal-live] .log-info time { font-size: 21px; color: var(--ink); }
+.print-squares[data-signal-live] .log-info strong { font-weight: 610; }
+.poster-canvas[data-theme="signal"] .live-photobook-head .live-rank-pill {
+  color: var(--p-accent);
+  background: none;
+  padding-inline: 0;
+  font-weight: 500;
+}
+.poster-canvas[data-theme="signal"] .live-photobook-head .live-rank-pill::after {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 54px;
+  margin-left: 12px;
+  height: 2px;
+  background: linear-gradient(90deg, currentColor 30%, transparent 30% 36%, #89e4fc 36% 63%, #ff7694 63% 72%, transparent 72% 83%, #f7d82b 83%);
+}
+
+/* Bleed just the earphone disc through the upper left of the live paper.
+   Keep the crop and the typesetting relative to the same header width. */
+.print-lineup .signal-cover[data-picture="disc"] { margin-inline: -18px; }
+.print-squares .signal-cover[data-picture="disc"] { margin-inline: -32px; }
+.signal-cover[data-picture="disc"] {
+  --foil-width: 56cqw;
+  --foil-x: 12cqw;
+  --foil-y: 9cqw;
+  overflow: hidden;
+}
+.signal-disc {
+  position: absolute;
+  width: var(--foil-width);
+  left: calc(var(--foil-x) - var(--foil-width) / 2);
+  top: calc(var(--foil-y) - var(--foil-width) / 2);
+  pointer-events: none;
+}
+.signal-disc img { display: block; width: 100%; }
+.disc-flare {
+  position: absolute;
+  width: 19%;
+  height: 19%;
+  top: 54%;
+  left: 84%;
+  background: #ffdf22;
+  clip-path: polygon(0 50%, 44% 48%, 29% 29%, 48% 46%, 50% 0, 53% 44%, 80% 24%, 56% 48%,
+    100% 50%, 56% 52%, 76% 76%, 52% 56%, 50% 100%, 48% 55%, 26% 78%, 44% 52%);
+}
+.disc-flare::after {
+  content: "";
+  position: absolute;
+  inset: 44%;
+  background: white;
+  border-radius: 50%;
+}
+.signal-cover[data-picture="disc"] .signal-imprint {
+  position: relative;
+  justify-content: space-between;
+  padding: clamp(24px, 3.6cqw, 52px) 4cqw 0 43cqw;
+  font-size: var(--folio, 1.7cqw);
+}
+.signal-cover[data-picture="disc"] .signal-imprint::after { left: 69.5%; }
+.signal-cover[data-picture="disc"] .signal-spread {
+  margin: 0 4cqw 0 43cqw;
+  padding: 0;
+  min-height: 32cqw;
+  text-align: center;
+}
+.signal-cover[data-picture="disc"] .signal-type { padding: 3.5cqw 0 4.5cqw; }
+.signal-cover[data-picture="disc"] .signal-type h2 { margin-top: .22em; font-size: 9.3cqw; }
+.signal-cover[data-picture="disc"] .signal-type .art-title { padding-left: max(0em, var(--title-tracking)); }
+.signal-cover[data-picture="disc"] .signal-year { font-size: 4.7cqw; letter-spacing: .085em; }
+.signal-cover[data-picture="disc"] :is(.signal-trace, .signal-sub) { margin-inline: auto; }
+.print-squares .signal-cover[data-picture="disc"] {
+  --foil-width: 42cqw;
+  --foil-x: 10cqw;
+  --foil-y: 4.8cqw;
+}
+.print-squares .signal-cover[data-picture="disc"] .signal-imprint { padding: 2.5cqw 4cqw 0 34cqw; }
+.print-squares .signal-cover[data-picture="disc"] .signal-imprint::after { left: 65%; }
+.print-squares .signal-cover[data-picture="disc"] .signal-spread { min-height: 22cqw; margin-left: 34cqw; }
+.print-squares .signal-cover[data-picture="disc"] .signal-type { padding: 13px 0 19px; }
+.print-squares .signal-cover[data-picture="disc"] .signal-year { font-size: 24px; }
+.print-squares .signal-cover[data-picture="disc"] .signal-type h2 { font-size: 49px; margin-top: 5px; }
+
+/* A jack and a loose loop of cable end the set. */
+.signal-cable { display: block; width: 61%; height: auto; margin: 0 auto; }
+.print-squares .signal-cable { width: 52%; }
+.live-coda {
+  margin-inline: var(--margin);
+  padding: clamp(14px, 2cqw, 32px) 0 clamp(26px, 3.4cqw, 46px);
+  border-top: 1px solid;
+}
+.coda-art { position: relative; }
+.coda-art img { display: block; margin: auto; width: min(68cqw, 810px); height: auto; }
+.coda-credits {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 10px;
+  font: 400 var(--folio, 14px)/1.3 var(--font-mono);
+  letter-spacing: .085em;
+  overflow-wrap: anywhere;
+}
+.coda-credits span:nth-child(2) {
+  text-align: center;
+  font: 460 1.35em/1.2 var(--font-clinical);
+  letter-spacing: .09em;
+}
+.coda-credits span:last-child { text-align: right; }
+.print-squares .live-coda { margin: 0; padding: 14px 0 24px; }
+.print-squares .coda-art img { width: 255px; }
+.print-squares .coda-credits { margin-top: 6px; font-size: 16px; }

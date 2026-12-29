@@ -1,7 +1,12 @@
+import { isEdition, migrateSignalTitle } from '../data/editions';
+import { readArchiveRoute } from '../utils/archiveRoute';
+import { bookLayout } from '../utils/pageLayout';
+import { pinArtwork } from '../utils/showArtwork';
 import { create } from 'zustand';
 import type {
   AlbumItem,
   CollagePreset,
+  Flyer,
   LivePhoto,
   LiveShowItem,
   PosterSettings,
@@ -15,7 +20,26 @@ import { migrateSampleSrc } from '../data/sampleAssets';
 import { extractEditorialAccent } from '../utils/colorExtract';
 import { deleteImageKey, exportImageAsDataUrl, saveDataUrlToIdb, warmImageCache } from '../utils/imageStore';
 
-const STORAGE_KEY = 'echoes_zine_v1';
+// Named local projects keep imported recaps separate from the main workbench.
+export const projectName = typeof window === 'undefined' ? '' :
+  new URLSearchParams(window.location.search).get('project')?.match(/^[a-zA-Z0-9_-]{1,48}$/)?.[0] ?? '';
+const STORAGE_BASE = 'echoes_zine_v1';
+const STORAGE_KEY = STORAGE_BASE + (projectName ? ':' + projectName : '');
+
+export function listProjects() {
+  const names = new Set<string>();
+  if (projectName) names.add(projectName);
+  try {
+    for (const key of Object.keys(window.localStorage)) {
+      if (!key.startsWith(STORAGE_BASE + ':')) continue;
+      const name = key.slice(STORAGE_BASE.length + 1);
+      if (/^[a-zA-Z0-9_-]{1,48}$/.test(name)) names.add(name);
+    }
+  } catch {
+    // The current project can still be used with local storage disabled.
+  }
+  return [...names].sort();
+}
 const MAX_HISTORY = 30;
 export const MAX_LIVE_PHOTOS = 5;
 
@@ -35,15 +59,48 @@ function arrayMove<T>(arr: T[], from: number, to: number): T[] {
   return next;
 }
 
+const generatedStats = /^\d+ (ALBUMS(?: · \d+ SHOWS · \d+ FRAMES)?|SHOWS · \d+ FRAMES)$/;
+
 function computeStats(doc: ZineDocument): string {
-  const photoCount = doc.liveShows.reduce((acc, s) => acc + s.photos.length, 0);
-  return `${doc.albums.length} ALBUMS · ${doc.liveShows.length} SHOWS · ${photoCount} FRAMES`;
+  if (!generatedStats.test(doc.meta.statsText)) return doc.meta.statsText;
+  if (doc.viewMode === 'albums') return doc.albums.length + ' ALBUMS';
+  const frames = doc.liveShows.reduce((n, show) => n + show.photos.length, 0);
+  return doc.liveShows.length + ' SHOWS · ' + frames + ' FRAMES';
+}
+
+function normalizePage(doc: ZineDocument): ZineDocument {
+  migrateSignalTitle(doc);
+  if (doc.otherPage) migrateSignalTitle(doc.otherPage);
+  const live = doc.viewMode === 'lives';
+  if (doc.meta.subtitle === 'TWELVE RECORDS & THREE NIGHTS WORTH KEEPING') {
+    doc.meta.subtitle = live ? 'NIGHTS WORTH KEEPING' : 'RECORDS WORTH KEEPING';
+  }
+  doc.meta.statsText = computeStats(doc);
+  return doc;
+}
+
+// Keep the two designs in one backup without sharing changes to their covers,
+// themes, page sizes or captions. Old combined backups seed both on first use.
+function openPage(doc: ZineDocument, viewMode: ViewMode): ZineDocument {
+  if (doc.viewMode === viewMode) return doc;
+  const { meta, settings } = doc;
+  const next = doc.otherPage ?? {
+    settings,
+    meta: {
+      ...meta,
+      subtitle: /^(RECORDS|NIGHTS) WORTH KEEPING$/.test(meta.subtitle)
+        ? (viewMode === 'lives' ? 'NIGHTS' : 'RECORDS') + ' WORTH KEEPING'
+        : meta.subtitle,
+    },
+  };
+  return normalizePage({ ...doc, viewMode, settings: next.settings, meta: next.meta, otherPage: { meta, settings } });
 }
 
 function migrateTheme(theme: string | undefined): ZineDocument['settings']['theme'] {
   if (theme === 'darkroom') return 'club-noir';
   if (theme === 'vinyl') return 'cd-obi';
   if (
+    isEdition(theme) ||
     theme === 'acid-print' ||
     theme === 'club-noir' ||
     theme === 'cd-obi' ||
@@ -87,7 +144,9 @@ function loadInitialDocument(): ZineDocument {
       Array.isArray(parsed.liveShows) ? parsed.liveShows : DEMO_ZINE_DOCUMENT.liveShows
     );
     return {
-      viewMode: parsed.viewMode || 'combined',
+      viewMode: parsed.viewMode === 'lives' ? 'lives' : 'albums',
+      flyers: Array.isArray(parsed.flyers) ? parsed.flyers : [],
+      otherPage: parsed.otherPage,
       meta: { ...DEMO_ZINE_DOCUMENT.meta, ...parsed.meta },
       albums: media.albums,
       liveShows: media.liveShows,
@@ -111,16 +170,26 @@ function loadInitialDocument(): ZineDocument {
 }
 
 let persistTimer: number | null = null;
+let pendingDoc: ZineDocument | undefined;
+function flushPersist() {
+  if (!pendingDoc) return;
+  if (persistTimer) window.clearTimeout(persistTimer);
+  persistTimer = null;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(pendingDoc));
+    pendingDoc = undefined;
+  } catch {
+    useZineStore.getState().pushToast('本地保存失败，请先导出 JSON 备份', 'error');
+  }
+}
+// A project switch can navigate away before the debounce timer fires.
+if (typeof window !== 'undefined') window.addEventListener('pagehide', flushPersist);
+
 function schedulePersist(doc: ZineDocument): void {
   if (typeof window === 'undefined') return;
   if (persistTimer) window.clearTimeout(persistTimer);
-  persistTimer = window.setTimeout(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(doc));
-    } catch {
-      // ignore quota errors; IndexedDB holds large images separately
-    }
-  }, 240);
+  pendingDoc = doc;
+  persistTimer = window.setTimeout(flushPersist, 240);
 }
 
 interface ZineStoreState {
@@ -135,7 +204,7 @@ interface ZineStoreState {
 
   // Navigation / selection
   setZoom: (zoom: number) => void;
-  setViewMode: (mode: ViewMode) => void;
+  setViewMode: (mode: ViewMode, layout?: Partial<PosterSettings>) => void;
   selectAlbum: (id: string | null) => void;
   selectLive: (id: string | null) => void;
 
@@ -149,16 +218,20 @@ interface ZineStoreState {
 
   // Meta & Settings
   updateMeta: (patch: Partial<ProfileMeta>) => void;
-  updateSettings: (patch: Partial<PosterSettings>) => void;
+  updateSettings: (patch: Partial<PosterSettings>, recordHistory?: boolean) => void;
   updateAlbumFieldToggle: (key: keyof PosterSettings['albumFields'], value: boolean) => void;
   updateLiveFieldToggle: (key: keyof PosterSettings['liveFields'], value: boolean) => void;
   refreshAccentColor: () => Promise<void>;
 
   // Albums
   addAlbum: (album: Omit<AlbumItem, 'id'>) => string;
+  addAlbums: (albums: Omit<AlbumItem, 'id'>[]) => string;
   updateAlbum: (id: string, patch: Partial<AlbumItem>) => void;
   removeAlbum: (id: string) => void;
   reorderAlbums: (activeId: string, overId: string) => void;
+
+  updateFlyers: (action: (items: Flyer[]) => Flyer[]) => void;
+  addShows: (shows: Omit<LiveShowItem, 'id'>[]) => void;
 
   // Live Shows
   addLiveShow: (show: Omit<LiveShowItem, 'id'>) => string;
@@ -182,7 +255,16 @@ interface ZineStoreState {
   clearToBlank: () => void;
 }
 
-const initialDoc = loadInitialDocument();
+function openLayout(doc: ZineDocument, mode: ViewMode, layout?: Partial<PosterSettings>) {
+  const page = openPage(doc, mode);
+  return layout ? { ...page, settings: { ...page.settings, ...layout } } : page;
+}
+
+let initialDoc = normalizePage(loadInitialDocument());
+if (typeof window !== 'undefined') {
+  const route = readArchiveRoute(window.location.hash);
+  if (route) initialDoc = openLayout(initialDoc, route.mode, route.settings);
+}
 
 export const useZineStore = create<ZineStoreState>((set, get) => {
   const commit = (
@@ -205,15 +287,15 @@ export const useZineStore = create<ZineStoreState>((set, get) => {
     past: [],
     future: [],
     selectedAlbumId: initialDoc.albums[0]?.id ?? null,
-    selectedLiveId: initialDoc.liveShows[0]?.id ?? null,
+    selectedLiveId: bookLayout(initialDoc).shows[0]?.id ?? null,
     extractedAccent: '#B84A33',
     toasts: [],
     zoom: 0.9,
 
-    setZoom: (zoom) => set({ zoom: Math.max(0.45, Math.min(1.4, Number(zoom.toFixed(2)))) }),
+    setZoom: (zoom) => set({ zoom: Math.max(0.12, Math.min(1.4, Number(zoom.toFixed(2)))) }),
 
-    setViewMode: (viewMode) => {
-      commit((draft) => ({ ...draft, viewMode }));
+    setViewMode: (viewMode, layout) => {
+      commit(draft => openLayout(draft, viewMode, layout), false);
       void get().refreshAccentColor();
     },
 
@@ -263,15 +345,16 @@ export const useZineStore = create<ZineStoreState>((set, get) => {
     updateMeta: (patch) => {
       commit((draft) => ({
         ...draft,
-        meta: { ...draft.meta, ...patch },
+        meta: { ...draft.meta, ...patch, ...(patch.title !== undefined && { titleEdited: true }) },
       }));
     },
 
-    updateSettings: (patch) => {
-      commit((draft) => ({
-        ...draft,
-        settings: { ...draft.settings, ...patch },
-      }));
+    updateSettings: (patch, recordHistory = true) => {
+      commit((draft) => {
+        draft.settings = { ...draft.settings, ...patch };
+        if ('theme' in patch || 'titleFace' in patch) migrateSignalTitle(draft);
+        return draft;
+      }, recordHistory);
       if (patch.accentMode === 'auto') {
         void get().refreshAccentColor();
       }
@@ -311,16 +394,18 @@ export const useZineStore = create<ZineStoreState>((set, get) => {
       set({ extractedAccent: hex });
     },
 
-    addAlbum: (album) => {
-      const id = makeId('alb');
+    addAlbum: (album) => get().addAlbums([album]),
+    addAlbums: (albums) => {
+      if (!albums.length) return '';
+      const batch = albums.map(album => ({ ...album, id: makeId('alb') }));
       commit((draft) => {
-        draft.albums.push({ ...album, id });
+        draft.albums.push(...batch);
         draft.meta.statsText = computeStats(draft);
         return draft;
       });
-      set({ selectedAlbumId: id });
+      set({ selectedAlbumId: batch[0].id });
       void get().refreshAccentColor();
-      return id;
+      return batch[0].id;
     },
 
     updateAlbum: (id, patch) => {
@@ -364,6 +449,23 @@ export const useZineStore = create<ZineStoreState>((set, get) => {
       void get().refreshAccentColor();
     },
 
+    updateFlyers: (action) => commit(draft => {
+      pinArtwork(draft);
+      draft.flyers = action(draft.flyers ?? []);
+      return draft;
+    }),
+
+    addShows: (shows) => {
+      if (!shows.length) return;
+      const batch = shows.map(show => ({ ...show, id: makeId('live') }));
+      commit(draft => {
+        draft.liveShows.push(...batch);
+        draft.meta.statsText = computeStats(draft);
+        return draft;
+      });
+      set({ selectedLiveId: batch[0].id });
+    },
+
     addLiveShow: (show) => {
       const id = makeId('live');
       commit((draft) => {
@@ -393,7 +495,11 @@ export const useZineStore = create<ZineStoreState>((set, get) => {
     removeLiveShow: (id) => {
       const target = get().doc.liveShows.find((s) => s.id === id);
       commit((draft) => {
+        pinArtwork(draft);
         draft.liveShows = draft.liveShows.filter((s) => s.id !== id);
+        for (const poster of draft.flyers ?? []) {
+          poster.showIds = poster.showIds?.filter(showId => showId !== id);
+        }
         draft.meta.statsText = computeStats(draft);
         return draft;
       });
@@ -407,10 +513,16 @@ export const useZineStore = create<ZineStoreState>((set, get) => {
     reorderLiveShows: (activeId, overId) => {
       if (activeId === overId) return;
       commit((draft) => {
-        const oldIdx = draft.liveShows.findIndex((s) => s.id === activeId);
-        const newIdx = draft.liveShows.findIndex((s) => s.id === overId);
+        const { layout, shows, order } = bookLayout(draft);
+        const oldIdx = shows.findIndex((s) => s.id === activeId);
+        const newIdx = shows.findIndex((s) => s.id === overId);
         if (oldIdx === -1 || newIdx === -1) return draft;
-        draft.liveShows = arrayMove(draft.liveShows, oldIdx, newIdx);
+        pinArtwork(draft);
+        draft.liveShows = arrayMove(shows, oldIdx, newIdx);
+        if (order !== 'manual') {
+          if (layout === 'lineup') draft.settings.lineupOrder = 'manual';
+          if (layout === 'squares') draft.settings.squareOrder = 'manual';
+        }
         return draft;
       });
       void get().refreshAccentColor();
@@ -518,6 +630,7 @@ export const useZineStore = create<ZineStoreState>((set, get) => {
       const srcs: string[] = [];
       doc.albums.forEach((a) => srcs.push(a.coverSrc));
       doc.liveShows.forEach((s) => s.photos.forEach((p) => srcs.push(p.src)));
+      doc.flyers?.forEach(flyer => srcs.push(flyer.src));
       await warmImageCache(srcs);
       await get().refreshAccentColor();
     },
@@ -531,6 +644,9 @@ export const useZineStore = create<ZineStoreState>((set, get) => {
         for (const photo of show.photos) {
           photo.src = await exportImageAsDataUrl(photo.src);
         }
+      }
+      for (const flyer of snapshot.flyers ?? []) {
+        flyer.src = await exportImageAsDataUrl(flyer.src);
       }
       return JSON.stringify(snapshot, null, 2);
     },
@@ -555,9 +671,15 @@ export const useZineStore = create<ZineStoreState>((set, get) => {
         }
       }
 
+      if (parsed.flyers && !Array.isArray(parsed.flyers)) throw new Error('无效的宣传海报列表');
+      for (const flyer of parsed.flyers ?? []) {
+        if (flyer.src.startsWith('data:')) flyer.src = await saveDataUrlToIdb(flyer.src);
+      }
       const media = migrateDocMedia(parsed.albums, parsed.liveShows);
       const merged: ZineDocument = {
-        viewMode: parsed.viewMode || 'combined',
+        viewMode: parsed.viewMode === 'lives' ? 'lives' : 'albums',
+        flyers: Array.isArray(parsed.flyers) ? parsed.flyers : [],
+        otherPage: parsed.otherPage,
         meta: { ...DEMO_ZINE_DOCUMENT.meta, ...(parsed.meta || {}) },
         albums: media.albums,
         liveShows: media.liveShows,
@@ -576,10 +698,10 @@ export const useZineStore = create<ZineStoreState>((set, get) => {
         },
       };
 
-      commit(() => merged);
+      commit(() => normalizePage(merged));
       set({
         selectedAlbumId: merged.albums[0]?.id ?? null,
-        selectedLiveId: merged.liveShows[0]?.id ?? null,
+        selectedLiveId: bookLayout(merged).shows[0]?.id ?? null,
       });
       await get().refreshAccentColor();
       get().pushToast('已成功导入备份档案', 'success');
@@ -587,7 +709,7 @@ export const useZineStore = create<ZineStoreState>((set, get) => {
 
     restoreDemo: () => {
       const demo = cloneDoc(DEMO_ZINE_DOCUMENT);
-      commit(() => demo);
+      commit(draft => openPage(demo, draft.viewMode));
       set({
         selectedAlbumId: demo.albums[0]?.id ?? null,
         selectedLiveId: demo.liveShows[0]?.id ?? null,
@@ -598,7 +720,7 @@ export const useZineStore = create<ZineStoreState>((set, get) => {
 
     clearToBlank: () => {
       const blank = createBlankZineDocument();
-      commit(() => blank);
+      commit(draft => openPage(blank, draft.viewMode));
       set({ selectedAlbumId: null, selectedLiveId: null });
       void get().refreshAccentColor();
       get().pushToast('已清空内容，可以开始创建你的榜单', 'info');

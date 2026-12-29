@@ -5,6 +5,7 @@ import { ResolvedImage } from '../ResolvedImage';
 
 interface PhotoFocalModalProps {
   showTitle: string;
+  square?: boolean;
   photo: LivePhoto | null;
   isPrimary: boolean;
   onClose: () => void;
@@ -15,6 +16,7 @@ interface PhotoFocalModalProps {
 
 export function PhotoFocalModal({
   showTitle,
+  square,
   photo,
   isPrimary,
   onClose,
@@ -75,6 +77,7 @@ export function PhotoFocalModal({
           <div
             ref={stageRef}
             className="focal-stage"
+            data-square={square}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}

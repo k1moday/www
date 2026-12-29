@@ -16,6 +16,9 @@ import { saveImageFile } from '../../utils/imageStore';
 
 interface AlbumEditorPanelProps {
   albums: AlbumItem[];
+  startRank: number;
+  importing: boolean;
+  onImportCovers?: (files: File[]) => void;
   selectedAlbumId: string | null;
   onSelect: (id: string | null) => void;
   onAddManual: () => void;
@@ -151,6 +154,7 @@ function SortableAlbumCard({
               <input
                 type="text"
                 className="field-input"
+                placeholder="艺人名"
                 value={album.artist}
                 onChange={(e) => onUpdate({ artist: e.target.value })}
               />
@@ -245,6 +249,9 @@ function SortableAlbumCard({
 
 export function AlbumEditorPanel({
   albums,
+  startRank,
+  importing,
+  onImportCovers,
   selectedAlbumId,
   onSelect,
   onAddManual,
@@ -255,6 +262,7 @@ export function AlbumEditorPanel({
   onReorder,
   onToast,
 }: AlbumEditorPanelProps) {
+  const batchInput = useRef<HTMLInputElement>(null);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -275,7 +283,18 @@ export function AlbumEditorPanel({
         </button>
       </div>
 
+      {onImportCovers && <>
+        <input type="file" hidden multiple accept="image/*" ref={batchInput} onChange={e => {
+          onImportCovers(Array.from(e.currentTarget.files ?? []));
+          e.currentTarget.value = '';
+        }} />
+        <button className="btn-secondary album-batch" type="button" disabled={importing}
+          onClick={() => batchInput.current?.click()}>
+          <ImagePlus size={14} /> {importing ? '导入中…' : '批量添加封面'}
+        </button>
+      </>}
       <p className="paste-hint">
+        {onImportCovers && '多选图片会依次追加专辑，文件名用作标题。'}
         拖拽左侧手柄可调整名次；选中专辑后也可直接按 <kbd>Ctrl+V</kbd> 粘贴封面图片。
       </p>
 
@@ -291,13 +310,16 @@ export function AlbumEditorPanel({
                 <SortableAlbumCard
                   key={album.id}
                   album={album}
-                  index={idx}
+                  index={startRank + idx - 1}
                   expanded={selectedAlbumId === album.id}
                   onToggle={() => onSelect(selectedAlbumId === album.id ? null : album.id)}
                   onUpdate={(patch) => onUpdate(album.id, patch)}
                   onRemove={() => onRemove(album.id)}
                   onSearchCover={() =>
-                    onOpenSearchReplace(album.id, [album.artist, album.title].filter(Boolean).join(' '))
+                    onOpenSearchReplace(album.id, [
+                      album.artist === '艺人名' ? '' : album.artist.trim(),
+                      album.title === '新专辑 / 单曲' ? '' : album.title.trim(),
+                    ].filter(Boolean).join(' '))
                   }
                   onToast={onToast}
                 />

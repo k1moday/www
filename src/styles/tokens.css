@@ -1,3 +1,6 @@
+@import '@fontsource-variable/outfit/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
+
 :root {
   /* Studio architectural graphite palette */
   --studio-desk: #0c0c0e;
@@ -17,12 +20,12 @@
   --studio-danger: #f05348;
 
   /* Typography */
-  --font-clinical: 'Outfit', 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  --font-clinical: 'Outfit Variable', 'Space Grotesk', 'Noto Sans SC', sans-serif;
   --font-grotesk: 'Syne', 'Space Grotesk', 'Noto Sans SC', sans-serif;
   --font-editorial-serif: 'Instrument Serif', 'Cormorant Garamond', 'Noto Serif SC', serif;
   --font-serif: 'Instrument Serif', 'Cormorant Garamond', 'Noto Serif SC', Georgia, serif;
   --font-sans: 'Space Grotesk', 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-hand: 'Caveat', 'Noto Serif SC', cursive;
 
   /* Sharp editorial radii & transitions */

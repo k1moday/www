@@ -1,3 +1,6 @@
+import { Check } from 'lucide-react';
+import { editions, editionSettings, isEdition } from '../../data/editions';
+import { ArtStrip } from '../poster/EditionHeader';
 import type {
   AlbumFieldToggles,
   AlbumLayout,
@@ -13,8 +16,10 @@ import type {
 } from '../../types/zine';
 
 interface StyleInspectorProps {
+  live: boolean;
   settings: PosterSettings;
   extractedAccent: string;
+  onEdition: (patch: Partial<PosterSettings>) => void;
   onUpdate: (patch: Partial<PosterSettings>) => void;
   onToggleAlbumField: (key: keyof AlbumFieldToggles, value: boolean) => void;
   onToggleLiveField: (key: keyof LiveFieldToggles, value: boolean) => void;
@@ -436,17 +441,40 @@ function LiveWire({ id }: { id: LiveLayout }) {
 }
 
 export function StyleInspector({
+  live,
   settings,
   extractedAccent,
   onUpdate,
+  onEdition,
   onToggleAlbumField,
   onToggleLiveField,
 }: StyleInspectorProps) {
   return (
-    <div className="sidebar-scroll">
+    <>
+      <section className="inspector-section">
+        <h3 className="inspector-title">插画特刊 <span>01 — {String(editions.length).padStart(2, '0')}</span></h3>
+        <div className="edition-picker">
+          {editions.map((edition, index) => (
+            <button
+              key={edition.theme}
+              type="button"
+              id={`theme-btn-${edition.theme}`}
+              aria-pressed={settings.theme === edition.theme}
+              onClick={() => onEdition(editionSettings(edition))}
+            >
+              <ArtStrip scene={edition.theme} />
+              <span className="edition-choice">
+                <small>0{index + 1} / {edition.label}</small>
+                <b>{edition.name}</b>
+              </span>
+              {settings.theme === edition.theme && <Check size={16} aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
+      </section>
       {/* 1. Theme */}
       <section className="inspector-section">
-        <h3 className="inspector-title">视觉皮肤（6 版）</h3>
+        <h3 className="inspector-title">经典皮肤（6 版）</h3>
         <div className="theme-grid">
           {THEMES.map((t) => (
             <button
@@ -454,7 +482,10 @@ export function StyleInspector({
               id={`theme-btn-${t.id}`}
               type="button"
               className={`theme-card${settings.theme === t.id ? ' is-active' : ''}`}
-              onClick={() => onUpdate({ theme: t.id })}
+              onClick={() => onUpdate({
+                theme: t.id,
+                ...(isEdition(settings.theme) && { customAccent: t.colors[2] ?? '#FF4218' }),
+              })}
             >
               <div className="theme-swatch-bar">
                 {t.colors.map((c) => (
@@ -522,13 +553,13 @@ export function StyleInspector({
               onClick={() => onUpdate({ headerVariant: v.id })}
             >
               <HeaderWire id={v.id} />
-              <span className="variant-label">{v.label}</span>
+              <span className="variant-label">{v.id === 'masthead' && isEdition(settings.theme) ? '特刊插画' : v.label}</span>
             </button>
           ))}
         </div>
       </section>
 
-      {/* 4. Album Layout */}
+      {!live && <>
       <section className="inspector-section">
         <h3 className="inspector-title">专辑榜版式（6 版）</h3>
         <div className="variant-grid">
@@ -670,7 +701,8 @@ export function StyleInspector({
         </div>
       </section>
 
-      {/* 5. Live Layout */}
+      </>}
+      {live && <>
       <section className="inspector-section">
         <h3 className="inspector-title">
           <span>现场榜版式（5 版）</span>
@@ -740,6 +772,7 @@ export function StyleInspector({
         </div>
       </section>
 
+      </>}
       {/* 7. Footer Variants */}
       <section className="inspector-section">
         <h3 className="inspector-title">页脚组件（5 版）</h3>
@@ -845,6 +878,7 @@ export function StyleInspector({
 
       {/* 9. Granular Field Toggles */}
       <section className="inspector-section">
+        {!live ? <>
         <h3 className="inspector-title">专辑显示字段</h3>
         <div className="chip-row">
           {ALBUM_FIELD_LABELS.map((item) => (
@@ -859,7 +893,8 @@ export function StyleInspector({
           ))}
         </div>
 
-        <h3 className="inspector-title" style={{ marginTop: 14 }}>
+        </> : <>
+        <h3 className="inspector-title">
           现场显示字段
         </h3>
         <div className="chip-row">
@@ -874,7 +909,8 @@ export function StyleInspector({
             </button>
           ))}
         </div>
+        </>}
       </section>
-    </div>
+    </>
   );
 }

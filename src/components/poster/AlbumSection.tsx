@@ -1,11 +1,10 @@
+import type { ReactNode } from 'react';
 import type {
   AlbumFieldToggles,
   AlbumItem,
   AlbumLayout,
-  CanvasRatio,
   HeaderVariant,
   ProfileMeta,
-  ViewMode,
 } from '../../types/zine';
 import { ResolvedImage } from '../ResolvedImage';
 import { extractEvidenceCode, formatCatalogVersion, formatShortDateCode } from '../../utils/posterFormat';
@@ -21,9 +20,8 @@ interface AlbumSectionProps {
   compactShowExtras: boolean;
   showTracklistSide: boolean;
   fields: AlbumFieldToggles;
+  inlineTitle: ReactNode;
   inlineHeaderMeta?: ProfileMeta;
-  canvasRatio: CanvasRatio;
-  viewMode: ViewMode;
   headerVariant?: HeaderVariant;
   minimalChrome?: boolean;
   onSelectAlbum?: (id: string) => void;
@@ -62,8 +60,7 @@ export function AlbumSection({
   showTracklistSide,
   fields,
   inlineHeaderMeta,
-  canvasRatio,
-  viewMode,
+  inlineTitle,
   headerVariant,
   minimalChrome,
   onSelectAlbum,
@@ -141,16 +138,7 @@ export function AlbumSection({
   };
 
   const renderCompactIndex = () => {
-    const isCombinedWide = viewMode === 'combined' && canvasRatio === 'wide';
-    const effectiveListCols: 1 | 2 = isCombinedWide
-      ? 1
-      : compactListCols === 1
-        ? 1
-        : compactListCols === 2
-          ? 2
-          : albums.length >= 6
-            ? 2
-            : 1;
+    const effectiveListCols = compactListCols === 'auto' ? (albums.length >= 6 ? 2 : 1) : compactListCols;
 
     const mid = effectiveListCols === 2 ? Math.ceil(albums.length / 2) : albums.length;
     const columns =
@@ -170,7 +158,7 @@ export function AlbumSection({
       <div
         className="alb-compact-wrap"
         data-has-inline-header={inlineHeaderMeta ? 'true' : 'false'}
-        data-combined-wide={isCombinedWide ? 'true' : 'false'}
+        data-combined-wide="false"
       >
         <div className="alb-compact-grid" data-cols={cols}>
           {albums.map((album, idx) => (
@@ -193,7 +181,7 @@ export function AlbumSection({
               <header className="alb-compact-inline-head is-obj-clinical" data-title-style="objects-clinical">
                 <div className="alb-compact-obj-row">
                   <div className="alb-compact-obj-stack">
-                    <h2 className="alb-compact-inline-title">{inlineHeaderMeta.title}</h2>
+                    <h2 className="alb-compact-inline-title">{inlineTitle}</h2>
                     <div className="phead-obj-clinical-date">
                       {rangeLabel} · {formatShortDateCode(inlineHeaderMeta)}
                     </div>
@@ -212,7 +200,7 @@ export function AlbumSection({
                 </div>
                 <div className="phead-obj-cmyk-body">
                   <div className="phead-obj-cmyk-top">
-                    <h2 className="alb-compact-inline-title">{inlineHeaderMeta.title}</h2>
+                    <h2 className="alb-compact-inline-title">{inlineTitle}</h2>
                     <span className="phead-obj-cmyk-ver">
                       {formatCatalogVersion(inlineHeaderMeta.issueNumber)}
                     </span>
@@ -237,7 +225,7 @@ export function AlbumSection({
                   <span className="phead-obj-ev-pill">
                     {rangeLabel} · {inlineHeaderMeta.year}
                   </span>
-                  <h2 className="alb-compact-inline-title">{inlineHeaderMeta.title}</h2>
+                  <h2 className="alb-compact-inline-title">{inlineTitle}</h2>
                 </div>
                 <div className="phead-obj-ev-tag">
                   <span>v{formatCatalogVersion(inlineHeaderMeta.issueNumber)}</span>
@@ -253,7 +241,7 @@ export function AlbumSection({
                     {inlineHeaderMeta.author ? ` // ${inlineHeaderMeta.author.toUpperCase()}` : ''}
                   </span>
                 </div>
-                <h2 className="alb-compact-inline-title">{inlineHeaderMeta.title}</h2>
+                <h2 className="alb-compact-inline-title">{inlineTitle}</h2>
               </header>
             ))}
 

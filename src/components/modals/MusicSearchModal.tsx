@@ -93,7 +93,7 @@ export function MusicSearchModal({
       <div className="modal-card">
         <div className="modal-header">
           <h3 className="modal-title">
-            {mode === 'replace-cover' ? '搜索并替换专辑封面' : '搜索外部专辑 / 单曲封面'}
+            {mode === 'replace-cover' ? '搜索封面并同步艺人' : '搜索外部专辑 / 单曲封面'}
           </h3>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="关闭搜索窗口">
             <X size={15} />
@@ -232,7 +232,7 @@ export function MusicSearchModal({
                   </div>
                   <div className="search-result-info">
                     <div className="search-result-title">{item.title}</div>
-                    <div className="search-result-artist">{item.artist}</div>
+                    <div className="search-result-artist">{item.artist || '暂无艺人信息'}</div>
                     <div className="search-result-meta">
                       {[item.year, item.genre, item.subtitle].filter(Boolean).join(' · ')}
                     </div>
@@ -244,7 +244,9 @@ export function MusicSearchModal({
             <div className="search-empty">未找到匹配结果，试试更换关键词、地区（JP/CN/US）或切换数据源。</div>
           ) : (
             <div className="search-empty">
-              选中后会自动拉取高清封面并缓存至本地 IndexedDB，导出 PNG 时完全规避跨域白图问题。
+              {mode === 'replace-cover'
+                ? '选中后自动更新封面和艺人。结果缺少艺人时，保留原来的名字。'
+                : '选中后自动添加封面、标题、艺人、年份和流派。'}
             </div>
           )}
         </div>

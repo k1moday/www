@@ -21,7 +21,7 @@ interface MusicBrainzReleaseGroup {
   title?: string;
   'primary-type'?: string;
   'first-release-date'?: string;
-  'artist-credit'?: Array<{ name?: string }>;
+  'artist-credit'?: Array<{ name?: string; artist?: { name?: string } }>;
   tags?: Array<{ name?: string; count?: number }>;
 }
 
@@ -56,7 +56,7 @@ export async function searchItunes(
   return items
     .map((item, idx): MusicSearchResult | null => {
       const title = entity === 'song' ? item.trackName || item.collectionName : item.collectionName;
-      const artist = item.artistName || '';
+      const artist = item.artistName?.trim() || '';
       const rawArt = item.artworkUrl100 || item.artworkUrl60;
       if (!title || !rawArt) return null;
 
@@ -98,7 +98,7 @@ export async function searchMusicBrainz(query: string): Promise<MusicSearchResul
 
   return groups.map((rg) => {
     const artist = (rg['artist-credit'] ?? [])
-      .map((ac) => ac.name)
+      .map((ac) => ac.name?.trim() || ac.artist?.name?.trim())
       .filter(Boolean)
       .join(' / ');
     const year = rg['first-release-date'] ? rg['first-release-date'].slice(0, 4) : '';
@@ -107,7 +107,7 @@ export async function searchMusicBrainz(query: string): Promise<MusicSearchResul
     return {
       id: `mb-${rg.id}`,
       title: rg.title || 'Untitled Release',
-      artist: artist || 'Unknown Artist',
+      artist,
       year,
       genre,
       previewCoverUrl: `https://coverartarchive.org/release-group/${rg.id}/front-250`,

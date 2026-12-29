@@ -19,12 +19,18 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import type { CollagePreset, LivePhoto, LiveShowItem } from '../../types/zine';
+import type { CollagePreset, Flyer, LivePhoto, LiveShowItem } from '../../types/zine';
 import { getCollageOptionsForCount, resolveCollagePreset } from '../../utils/collage';
 import { MAX_LIVE_PHOTOS } from '../../store/useZineStore';
 import { ResolvedImage } from '../ResolvedImage';
+import { ShowArtworkPicker } from './ShowArtworkPicker';
+import { FlyerImage } from '../FlyerImage';
+
+type Format = 'squares' | 'lineup' | 'classic';
 
 interface LiveEditorPanelProps {
+  format: Format;
+  artwork?: Map<string, Flyer>;
   liveShows: LiveShowItem[];
   selectedLiveId: string | null;
   onSelect: (id: string | null) => void;
@@ -40,6 +46,8 @@ interface LiveEditorPanelProps {
 }
 
 interface SortableLiveCardProps {
+  format: Format;
+  artwork?: Flyer;
   show: LiveShowItem;
   index: number;
   expanded: boolean;
@@ -53,7 +61,13 @@ interface SortableLiveCardProps {
   onOpenFocal: (photo: LivePhoto) => void;
 }
 
+function parseArtists(value: string) {
+  return value.split(/[,，、/]/).map(name => name.trim()).filter(Boolean);
+}
+
 function SortableLiveCard({
+  format,
+  artwork,
   show,
   index,
   expanded,
@@ -66,6 +80,9 @@ function SortableLiveCard({
   onReorderPhoto,
   onOpenFocal,
 }: SortableLiveCardProps) {
+  const [artistInput, setArtistInput] = useState('');
+  const artistText = parseArtists(artistInput).join(', ') === show.artists.join(', ')
+    ? artistInput : show.artists.join(', ');
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [dropActive, setDropActive] = useState(false);
 
@@ -116,7 +133,9 @@ function SortableLiveCard({
           <GripVertical size={14} />
         </button>
         <span className="card-rank-badge">{String(index + 1).padStart(2, '0')}</span>
-        {show.photos[0] ? (
+        {artwork ? (
+          <div className="card-thumb show-thumb"><FlyerImage flyer={artwork} alt={artwork.name} /></div>
+        ) : show.photos[0] ? (
           <ResolvedImage src={show.photos[0].src} alt={show.title} className="card-thumb" />
         ) : (
           <div className="card-thumb-empty">
@@ -126,7 +145,7 @@ function SortableLiveCard({
         <div className="card-summary">
           <div className="card-summary-title">{show.title || '未命名现场'}</div>
           <div className="card-summary-sub">
-            {show.photos.length}/{MAX_LIVE_PHOTOS} 张照片
+            {format === 'lineup' ? show.venue || '未填场地' : show.photos.length + '/' + MAX_LIVE_PHOTOS + ' 张照片'}
             {show.date ? ` · ${show.date}` : ''}
           </div>
         </div>
@@ -135,6 +154,7 @@ function SortableLiveCard({
 
       {expanded && (
         <div className="editor-card-body">
+          {format === 'lineup' && <ShowArtworkPicker showId={show.id} />}
           {/* 1–5 photo strip */}
           <div className="field-group">
             <label className="field-label">
@@ -228,7 +248,7 @@ function SortableLiveCard({
           </div>
 
           {/* Count-aware Collage Preset Picker */}
-          {show.photos.length >= 2 && (
+          {format === 'classic' && show.photos.length >= 2 && (
             <div className="field-group">
               <label className="field-label">本场拼贴版式（{show.photos.length} 图专属）</label>
               <div className="photo-order-bar">
@@ -262,15 +282,11 @@ function SortableLiveCard({
             <input
               type="text"
               className="field-input"
-              value={show.artists.join(', ')}
-              onChange={(e) =>
-                onUpdateShow({
-                  artists: e.target.value
-                    .split(/[,，/]/)
-                    .map((s) => s.trim())
-                    .filter(Boolean),
-                })
-              }
+              value={artistText}
+              onChange={e => {
+                setArtistInput(e.target.value);
+                onUpdateShow({ artists: parseArtists(e.target.value) });
+              }}
             />
           </div>
 
@@ -296,7 +312,7 @@ function SortableLiveCard({
             </div>
           </div>
 
-          <div className="field-group">
+          {format === 'classic' && <div className="field-group">
             <label className="field-label">
               <span>现场评分</span>
               <span className="rating-val">{show.rating.toFixed(1)}</span>
@@ -312,7 +328,7 @@ function SortableLiveCard({
                 onChange={(e) => onUpdateShow({ rating: Number(e.target.value) })}
               />
             </div>
-          </div>
+          </div>}
 
           <div className="field-row">
             <div className="field-group">
@@ -324,7 +340,7 @@ function SortableLiveCard({
                 onChange={(e) => onUpdateShow({ venue: e.target.value })}
               />
             </div>
-            <div className="field-group">
+            {format === 'classic' && <div className="field-group">
               <label className="field-label">位置 / 视角</label>
               <input
                 type="text"
@@ -333,9 +349,10 @@ function SortableLiveCard({
                 value={show.seatOrSpot}
                 onChange={(e) => onUpdateShow({ seatOrSpot: e.target.value })}
               />
-            </div>
+            </div>}
           </div>
 
+          {format === 'classic' && <>
           <div className="field-group">
             <label className="field-label">高光瞬间 / Best Track</label>
             <input
@@ -372,6 +389,7 @@ function SortableLiveCard({
             />
           </div>
 
+          </>}
           <div className="card-footer-row">
             <span style={{ fontSize: 10.5, color: 'var(--studio-ink-faint)' }}>
               直接拖入图片到此卡片亦可添图
@@ -387,6 +405,8 @@ function SortableLiveCard({
 }
 
 export function LiveEditorPanel({
+  format,
+  artwork,
   liveShows,
   selectedLiveId,
   onSelect,
@@ -417,10 +437,14 @@ export function LiveEditorPanel({
         </button>
       </div>
 
-      <p className="paste-hint">
+      {format !== 'classic' ? (
+        <p className="archive-hint">{format === 'squares'
+          ? '每页三场，每场最多 5 张方图。拖入或粘贴照片，点缩略图调焦点。'
+          : '填日期、艺人和场地即可。拖动场次会切到手动排序，已关联的海报会随场次移动。'}</p>
+      ) : <p className="paste-hint">
         每场支持放入 <strong>1–5 张照片</strong>，可根据张数切换专属拼贴；选中现场后可直接按{' '}
         <kbd>Ctrl+V</kbd> 贴图。
-      </p>
+      </p>}
 
       {liveShows.length === 0 ? (
         <div className="editor-empty">还没有现场记录，点击「新增现场记录」开始贴入你的演出照片与票根。</div>
@@ -430,6 +454,8 @@ export function LiveEditorPanel({
             <div className="editor-list">
               {liveShows.map((show, idx) => (
                 <SortableLiveCard
+                  format={format}
+                  artwork={artwork?.get(show.id)}
                   key={show.id}
                   show={show}
                   index={idx}
