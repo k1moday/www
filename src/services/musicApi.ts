@@ -4,6 +4,14 @@ export type ItunesCountry = 'jp' | 'cn' | 'tw' | 'us' | 'gb';
 export type SearchSource = 'itunes' | 'musicbrainz';
 export type SearchEntity = 'album' | 'song';
 
+export interface MusicSearchPage {
+  items: MusicSearchResult[];
+  next: number | null;
+}
+
+const ITUNES_MAX_RESULTS = 200;
+const MUSICBRAINZ_PAGE_SIZE = 12;
+
 interface ItunesRawItem {
   collectionId?: number;
   trackId?: number;
@@ -32,28 +40,30 @@ function upgradeItunesArtwork(url: string, size: number): string {
 export async function searchItunes(
   query: string,
   country: ItunesCountry = 'jp',
-  entity: SearchEntity = 'album'
-): Promise<MusicSearchResult[]> {
+  entity: SearchEntity = 'album',
+  limit = 18,
+  signal?: AbortSignal
+): Promise<MusicSearchPage> {
   const term = query.trim();
-  if (!term) return [];
+  if (!term) return { items: [], next: null };
 
   const params = new URLSearchParams({
     term,
     media: 'music',
     entity,
     country,
-    limit: '18',
+    limit: String(limit),
   });
 
-  const response = await fetch(`https://itunes.apple.com/search?${params.toString()}`);
+  const response = await fetch(`https://itunes.apple.com/search?${params.toString()}`, { signal });
   if (!response.ok) {
     throw new Error(`iTunes 搜索失败（HTTP ${response.status}）`);
   }
 
   const data = (await response.json()) as { results?: ItunesRawItem[] };
-  const items = data.results ?? [];
+  const raw = data.results ?? [];
 
-  return items
+  const items = raw
     .map((item, idx): MusicSearchResult | null => {
       const title = entity === 'song' ? item.trackName || item.collectionName : item.collectionName;
       const artist = item.artistName?.trim() || '';
@@ -75,28 +85,39 @@ export async function searchItunes(
       };
     })
     .filter((x): x is MusicSearchResult => x !== null);
+
+  // iTunes returns the top N matches. Grow that window and merge by ID in the list.
+  const next = raw.length >= limit && limit < ITUNES_MAX_RESULTS
+    ? Math.min(limit * 2, ITUNES_MAX_RESULTS)
+    : null;
+  return { items, next };
 }
 
-export async function searchMusicBrainz(query: string): Promise<MusicSearchResult[]> {
+export async function searchMusicBrainz(
+  query: string,
+  offset = 0,
+  signal?: AbortSignal
+): Promise<MusicSearchPage> {
   const term = query.trim();
-  if (!term) return [];
+  if (!term) return { items: [], next: null };
 
   // Intentionally omit custom User-Agent header to avoid triggering CORS preflight failure in browsers.
   const params = new URLSearchParams({
     query: term,
     fmt: 'json',
-    limit: '12',
+    limit: String(MUSICBRAINZ_PAGE_SIZE),
+    offset: String(offset),
   });
 
-  const response = await fetch(`https://musicbrainz.org/ws/2/release-group/?${params.toString()}`);
+  const response = await fetch(`https://musicbrainz.org/ws/2/release-group/?${params.toString()}`, { signal });
   if (!response.ok) {
     throw new Error(`MusicBrainz 搜索失败（HTTP ${response.status}）`);
   }
 
-  const data = (await response.json()) as { 'release-groups'?: MusicBrainzReleaseGroup[] };
+  const data = (await response.json()) as { count?: number; 'release-groups'?: MusicBrainzReleaseGroup[] };
   const groups = data['release-groups'] ?? [];
 
-  return groups.map((rg) => {
+  const items = groups.map((rg): MusicSearchResult => {
     const artist = (rg['artist-credit'] ?? [])
       .map((ac) => ac.name?.trim() || ac.artist?.name?.trim())
       .filter(Boolean)
@@ -117,4 +138,7 @@ export async function searchMusicBrainz(query: string): Promise<MusicSearchResul
       subtitle: rg['primary-type'] || undefined,
     };
   });
+  const end = offset + groups.length;
+  const hasMore = data.count == null ? groups.length === MUSICBRAINZ_PAGE_SIZE : end < data.count;
+  return { items, next: groups.length && hasMore ? end : null };
 }

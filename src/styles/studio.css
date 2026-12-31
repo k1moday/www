@@ -1141,11 +1141,20 @@
   min-height: 0;
 }
 
+.music-search-modal {
+  max-height: min(90dvh, 100dvh - 40px);
+}
+
+.search-toolbar {
+  flex: none;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--studio-border);
+}
+
 .search-controls {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-bottom: 14px;
 }
 
 .search-input-row {
@@ -1161,9 +1170,58 @@
   gap: 8px;
 }
 
+.search-results-scroll {
+  flex: 0 1 auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y pinch-zoom;
+  scrollbar-color: var(--studio-ink-muted) var(--studio-surface);
+}
+
+.search-results-scroll:focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: -2px;
+}
+
+.search-results-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+
+.search-results-scroll::-webkit-scrollbar-thumb {
+  background: var(--studio-ink-muted);
+  border-radius: 5px;
+}
+
+.search-status {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+  color: var(--studio-ink-muted);
+  font-size: 12px;
+}
+
+.search-more {
+  border: 1px solid var(--studio-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--studio-surface);
+  padding: 8px 16px;
+  color: var(--studio-ink);
+}
+
+.search-more:hover:not(:disabled) {
+  border-color: var(--studio-accent);
+}
+
+.search-error {
+  padding-top: 8px;
+  color: var(--studio-danger);
+  font-size: 12px;
+}
+
 .search-results-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -1192,6 +1250,7 @@
 }
 
 .search-result-info {
+  width: 100%;
   padding: 8px;
 }
 
@@ -1218,6 +1277,30 @@
   font-size: 10px;
   color: var(--studio-ink-faint);
   margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px), (max-height: 500px) {
+  .music-search-modal .modal-header,
+  .search-toolbar,
+  .search-results-scroll {
+    padding: 10px 12px;
+  }
+
+  .search-controls,
+  .search-meta-row {
+    gap: 6px;
+  }
+
+  .search-input-row input {
+    min-width: 0;
+  }
+}
+
+@media (max-height: 500px) and (min-width: 540px) {
+  .music-search-modal .search-results-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .search-empty {
@@ -1404,7 +1487,7 @@
     display: flex;
   }
   .search-results-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .stage-scroll {
     padding: 18px 14px 80px;

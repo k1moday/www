@@ -1,10 +1,47 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { searchItunes, searchMusicBrainz } from '../src/services/musicApi.ts';
 import { bookLayout, gridSizes, posterTiles } from '../src/utils/pageLayout.ts';
 import { readArchiveRoute } from '../src/utils/archiveRoute.ts';
 import { linkArtwork, pinArtwork, showArtwork } from '../src/utils/showArtwork.ts';
 import { coverPicture, editionSettings, editions, migrateSignalTitle, signalIndexMode } from '../src/data/editions.ts';
+
+test('iTunes can load more even if a result has no artwork', async (t) => {
+  const results = Array.from({ length: 19 }, (_, index) => ({
+    collectionId: index + 1,
+    collectionName: `Album ${index + 1}`,
+    artworkUrl100: index ? 'https://example.org/100x100bb.jpg' : undefined,
+  }));
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const params = new URL(url).searchParams;
+    assert.equal(params.get('country'), 'tw');
+    return Response.json({ results: results.slice(0, Number(params.get('limit'))) });
+  });
+  const first = await searchItunes('Album', 'tw');
+  assert.equal(first.items.length, 17);
+  assert.ok(first.next > 18);
+  const second = await searchItunes('Album', 'tw', 'album', first.next);
+  assert.equal(second.items.at(-1).id, 'itunes-19');
+  assert.equal(second.next, null);
+});
+
+test('MusicBrainz advances by offset and stops at the reported count on a full page', async (t) => {
+  const groups = Array.from({ length: 24 }, (_, index) => ({ id: String(index + 1) }));
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const params = new URL(url).searchParams;
+    const start = Number(params.get('offset'));
+    return Response.json({
+      count: groups.length,
+      'release-groups': groups.slice(start, start + Number(params.get('limit'))),
+    });
+  });
+  const first = await searchMusicBrainz('Album');
+  assert.equal(first.next, 12);
+  const last = await searchMusicBrainz('Album', first.next);
+  assert.equal(last.items[0].id, 'mb-13');
+  assert.equal(last.next, null);
+});
 
 test('the Signal album index puts paired covers next to their credits by default', () => {
   const settings = editionSettings(editions.find(edition => edition.theme === 'signal'));

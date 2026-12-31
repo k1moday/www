@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Loader2, Search, X } from 'lucide-react';
 import type { MusicSearchResult } from '../../types/zine';
 import {
   searchItunes,
   searchMusicBrainz,
   type ItunesCountry,
+  type MusicSearchPage,
   type SearchEntity,
   type SearchSource,
 } from '../../services/musicApi';
@@ -33,36 +34,72 @@ export function MusicSearchModal({
   onClose,
   onSelect,
 }: MusicSearchModalProps) {
-  const [query, setQuery] = useState(initialQuery);
-  const [source, setSource] = useState<SearchSource>('itunes');
-  const [country, setCountry] = useState<ItunesCountry>('jp');
-  const [entity, setEntity] = useState<SearchEntity>('album');
-  const [results, setResults] = useState<MusicSearchResult[]>([]);
+  const [filters, setFilters] = useState<{
+    query: string;
+    source: SearchSource;
+    country: ItunesCountry;
+    entity: SearchEntity;
+  }>({ query: initialQuery, source: 'itunes', country: 'jp', entity: 'album' });
+  const { query, source, country, entity } = filters;
+  const [page, setPage] = useState<MusicSearchPage | null>(null);
   const [loading, setLoading] = useState(false);
   const [importingId, setImportingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [hasSearched, setHasSearched] = useState(false);
+  const [moreFailed, setMoreFailed] = useState(false);
+  const request = useRef<AbortController | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const results = page?.items ?? [];
+  const next = page?.next;
+
+  useEffect(() => () => request.current?.abort(), []);
 
   if (!open) return null;
 
-  const runSearch = async (e?: FormEvent) => {
-    e?.preventDefault();
+  const updateFilter = <K extends keyof typeof filters>(key: K, value: (typeof filters)[K]) => {
+    if (filters[key] === value) return;
+    request.current?.abort();
+    request.current = null;
+    setFilters({ ...filters, [key]: value });
+    setPage(null);
+    setLoading(false);
+    setError(null);
+    setMoreFailed(false);
+  };
+
+  const runSearch = async (cursor?: number) => {
     const term = query.trim();
-    if (!term) return;
+    if (!term || request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    if (cursor === undefined) {
+      setPage(null);
+      listRef.current?.scrollTo(0, 0);
+      listRef.current?.focus({ preventScroll: true });
+    }
     setLoading(true);
     setError(null);
-    setHasSearched(true);
+    setMoreFailed(false);
     try {
-      const items =
+      const batch =
         source === 'itunes'
-          ? await searchItunes(term, country, entity)
-          : await searchMusicBrainz(term);
-      setResults(items);
+          ? await searchItunes(term, country, entity, cursor, controller.signal)
+          : await searchMusicBrainz(term, cursor, controller.signal);
+      if (controller.signal.aborted) return;
+      const merged = new Map<string, MusicSearchResult>();
+      if (cursor !== undefined) {
+        for (const item of results) merged.set(item.id, item);
+      }
+      for (const item of batch.items) merged.set(item.id, item);
+      setPage({ items: [...merged.values()], next: batch.next });
     } catch (err) {
-      setError(err instanceof Error ? err.message : '搜索失败，请稍后重试');
-      setResults([]);
+      if (controller.signal.aborted) return;
+      if (cursor !== undefined) setMoreFailed(true);
+      else setError(err instanceof Error ? err.message : '搜索失败，请稍后重试');
     } finally {
-      setLoading(false);
+      if (request.current === controller) {
+        request.current = null;
+        setLoading(false);
+      }
     }
   };
 
@@ -90,7 +127,7 @@ export function MusicSearchModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-card">
+      <div className="modal-card music-search-modal">
         <div className="modal-header">
           <h3 className="modal-title">
             {mode === 'replace-cover' ? '搜索封面并同步艺人' : '搜索外部专辑 / 单曲封面'}
@@ -100,8 +137,14 @@ export function MusicSearchModal({
           </button>
         </div>
 
-        <div className="modal-body">
-          <form className="search-controls" onSubmit={runSearch}>
+        <div className="search-toolbar">
+          <form
+            className="search-controls"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void runSearch();
+            }}
+          >
             <div className="search-input-row">
               <input
                 id="music-search-input"
@@ -109,7 +152,7 @@ export function MusicSearchModal({
                 className="field-input"
                 placeholder="输入专辑名、艺人或曲名（例如：Radiohead / 羊文学 / 草东没有派对）"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => updateFilter('query', e.target.value)}
                 autoFocus
                 style={{ fontSize: '13px', padding: '8px 10px' }}
               />
@@ -120,7 +163,7 @@ export function MusicSearchModal({
                 disabled={loading || !query.trim()}
                 style={{ height: 36, minWidth: 84 }}
               >
-                {loading ? <Loader2 size={14} className="spin" /> : <Search size={14} />}
+                {loading && !page ? <Loader2 size={14} className="spin" /> : <Search size={14} />}
                 搜索
               </button>
             </div>
@@ -130,14 +173,14 @@ export function MusicSearchModal({
                 <button
                   type="button"
                   className={`toggle-chip${source === 'itunes' ? ' is-active' : ''}`}
-                  onClick={() => setSource('itunes')}
+                  onClick={() => updateFilter('source', 'itunes')}
                 >
                   Apple iTunes（高清）
                 </button>
                 <button
                   type="button"
                   className={`toggle-chip${source === 'musicbrainz' ? ' is-active' : ''}`}
-                  onClick={() => setSource('musicbrainz')}
+                  onClick={() => updateFilter('source', 'musicbrainz')}
                 >
                   MusicBrainz（独立/冷门）
                 </button>
@@ -148,14 +191,14 @@ export function MusicSearchModal({
                   <button
                     type="button"
                     className={`mini-pill${entity === 'album' ? ' is-active' : ''}`}
-                    onClick={() => setEntity('album')}
+                    onClick={() => updateFilter('entity', 'album')}
                   >
                     专辑
                   </button>
                   <button
                     type="button"
                     className={`mini-pill${entity === 'song' ? ' is-active' : ''}`}
-                    onClick={() => setEntity('song')}
+                    onClick={() => updateFilter('entity', 'song')}
                   >
                     单曲
                   </button>
@@ -165,7 +208,7 @@ export function MusicSearchModal({
                       key={c.code}
                       type="button"
                       className={`mini-pill${country === c.code ? ' is-active' : ''}`}
-                      onClick={() => setCountry(c.code)}
+                      onClick={() => updateFilter('country', c.code)}
                     >
                       {c.label}
                     </button>
@@ -176,22 +219,24 @@ export function MusicSearchModal({
           </form>
 
           {error && (
-            <div
-              style={{
-                padding: '9px 12px',
-                marginBottom: 12,
-                borderRadius: 6,
-                background: 'rgba(198,83,72,0.14)',
-                border: '1px solid rgba(198,83,72,0.4)',
-                color: '#f1b2ab',
-                fontSize: 12,
-              }}
-            >
-              {error}
-            </div>
+            <div className="search-error" role="alert">{error}</div>
           )}
+        </div>
 
-          {loading ? (
+        <div
+          ref={listRef}
+          className="modal-body search-results-scroll"
+          role="region"
+          aria-label="搜索结果"
+          tabIndex={0}
+          onScroll={({ currentTarget: list }) => {
+            if (next == null || loading || moreFailed) return;
+            if (list.scrollHeight - list.scrollTop - list.clientHeight < 150) {
+              void runSearch(next);
+            }
+          }}
+        >
+          {loading && !page ? (
             <div className="search-empty">正在从 {source === 'itunes' ? 'iTunes' : 'MusicBrainz'} 检索封面…</div>
           ) : results.length > 0 ? (
             <div className="search-results-grid">
@@ -240,13 +285,28 @@ export function MusicSearchModal({
                 </button>
               ))}
             </div>
-          ) : hasSearched ? (
+          ) : next === null ? (
             <div className="search-empty">未找到匹配结果，试试更换关键词、地区（JP/CN/US）或切换数据源。</div>
-          ) : (
+          ) : !page && !error ? (
             <div className="search-empty">
               {mode === 'replace-cover'
                 ? '选中后自动更新封面和艺人。结果缺少艺人时，保留原来的名字。'
                 : '选中后自动添加封面、标题、艺人、年份和流派。'}
+            </div>
+          ) : null}
+          {(results.length > 0 || next != null) && (
+            <div className="search-status" role="status">
+              {results.length > 0 && <span>已显示 {results.length} 条</span>}
+              {next != null && (
+                <button
+                  type="button"
+                  className="search-more"
+                  disabled={loading}
+                  onClick={() => void runSearch(next)}
+                >
+                  {loading ? '正在加载…' : moreFailed ? '加载失败，点击重试' : '加载更多'}
+                </button>
+              )}
             </div>
           )}
         </div>
