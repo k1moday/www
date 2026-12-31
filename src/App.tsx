@@ -9,7 +9,7 @@ import { ShowBatch } from './components/studio/ShowBatch';
 import { bookLayout, emptyShow, twoDigits } from './utils/pageLayout';
 import { exportBook } from './utils/exportBook';
 import { LetteringPanel } from './components/studio/LetteringPanel';
-import { isEdition } from './data/editions';
+import { isEdition, signalIndexMode } from './data/editions';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ChevronDown, ChevronLeft, ChevronRight,
@@ -124,7 +124,7 @@ export default function App() {
   const live = doc.viewMode === 'lives';
   const classic = layout === 'classic';
   const flyers = layout === 'flyers';
-  const sheet = Boolean(size || flyers);
+  const sheet = Boolean(size || flyers || (classic && !live && signalIndexMode(doc.settings)));
   const [metaOpen, setMetaOpen] = useState(false);
   const editorRef = useRef<HTMLDivElement>(null);
   const currentId = live ? selectedLiveId : selectedAlbumId;

@@ -1,5 +1,5 @@
 import { ArtTitle } from './ArtTitle';
-import { isEdition } from '../../data/editions';
+import { isEdition, signalIndexMode } from '../../data/editions';
 import { EditionHeader } from './EditionHeader';
 import { useEffect, useState, type CSSProperties, type RefObject } from 'react';
 import type { LivePhoto, ZineDocument } from '../../types/zine';
@@ -64,6 +64,7 @@ export function PosterCanvas({
 
   const showAlbums = viewMode === 'albums';
   const showLives = viewMode === 'lives';
+  const signalIndex = showAlbums ? signalIndexMode(settings) : undefined;
   const useInlineCompactHeader =
     viewMode === 'albums' &&
     settings.albumLayout === 'compact-index' &&
@@ -84,6 +85,7 @@ export function PosterCanvas({
       id="echoes-poster-canvas"
       className="poster-canvas"
       data-theme={settings.theme}
+      data-signal-index={signalIndex}
       data-bits={settings.theme === 'playbook' && (settings.paperBits ?? true) || undefined}
       data-edition={isEdition(settings.theme) || undefined}
       data-ratio={settings.canvasRatio}
@@ -138,6 +140,7 @@ export function PosterCanvas({
                 startRank={settings.albumStartRank}
                 compactListCols={settings.compactListCols}
                 compactShowExtras={settings.compactShowExtras}
+                signalIndex={signalIndex}
                 showTracklistSide={settings.showTracklistSide}
                 fields={settings.albumFields}
                 inlineHeaderMeta={useInlineCompactHeader ? meta : undefined}
@@ -171,7 +174,11 @@ export function PosterCanvas({
         {showLives && settings.theme === 'signal' && settings.pictureSide !== 'hidden' &&
           settings.headerVariant === 'masthead' && settings.footerVariant === 'minimal-sign' &&
           <SignalCable />}
-        <PosterFooter variant={settings.footerVariant} meta={meta} hideTitle={useInlineCompactHeader} />
+        {signalIndex && settings.footerVariant === 'minimal-sign' ? (
+          <div className="poster-footer" aria-hidden="true" />
+        ) : (
+          <PosterFooter variant={settings.footerVariant} meta={meta} hideTitle={useInlineCompactHeader} />
+        )}
       </div>
 
       {settings.grainIntensity > 0 && noiseUrl && (

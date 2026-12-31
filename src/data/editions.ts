@@ -72,8 +72,18 @@ export function defaultPictureSide(theme: PosterSettings['theme']) {
   return theme === 'signal' ? 'center' : 'left';
 }
 
+// An inline title needs the original grid's separate text column.
+export function signalIndexMode(settings: PosterSettings) {
+  if (settings.theme !== 'signal' || settings.albumLayout !== 'compact-index' ||
+      settings.compactInlineTitle || settings.signalIndex === 'grid') return undefined;
+  return settings.signalIndex ?? 'paired';
+}
+
 export function coverPicture(settings: PosterSettings, live: boolean) {
-  return settings.pictureSide ?? (live && settings.theme === 'signal' ? 'disc' : defaultPictureSide(settings.theme));
+  if (settings.pictureSide) return settings.pictureSide;
+  if (live && settings.theme === 'signal') return 'disc';
+  const mode = signalIndexMode(settings);
+  return mode === 'paired' || mode === 'adjacent' ? 'left' : defaultPictureSide(settings.theme);
 }
 
 // Keep the user's content, ranking, field visibility and canvas size intact.

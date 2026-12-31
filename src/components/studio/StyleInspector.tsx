@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import { editions, editionSettings, isEdition } from '../../data/editions';
+import { editions, editionSettings, isEdition, signalIndexMode } from '../../data/editions';
 import { ArtStrip } from '../poster/EditionHeader';
 import type {
   AlbumFieldToggles,
@@ -246,7 +246,7 @@ function HeaderWire({ id }: { id: HeaderVariant }) {
   );
 }
 
-function AlbumWire({ id }: { id: AlbumLayout }) {
+function AlbumWire({ id, featured }: { id: AlbumLayout; featured: boolean }) {
   if (id === 'object-catalog') {
     return (
       <div className="mini-wire" style={{ gap: 3 }}>
@@ -266,6 +266,24 @@ function AlbumWire({ id }: { id: AlbumLayout }) {
     );
   }
   if (id === 'compact-index') {
+    if (featured) {
+      return (
+        <div className="mini-wire" style={{ gap: 2 }}>
+          <div className="mw-row" style={{ alignItems: 'center' }}>
+            <div className="mw-box is-accent" style={{ width: 12, height: 12 }} />
+            <div className="mw-col" style={{ gap: 2 }}>
+              <div className="mw-line" />
+              <div className="mw-line" style={{ width: '65%' }} />
+            </div>
+          </div>
+          <div className="mw-row" style={{ flex: '0 0 5px' }}>
+            <div className="mw-box" style={{ flex: 1 }} />
+            <div className="mw-box" style={{ flex: 1 }} />
+          </div>
+          <div className="mw-line" />
+        </div>
+      );
+    }
     return (
       <div className="mini-wire">
         <div className="mw-row" style={{ gap: 5, alignItems: 'stretch' }}>
@@ -449,6 +467,7 @@ export function StyleInspector({
   onToggleAlbumField,
   onToggleLiveField,
 }: StyleInspectorProps) {
+  const indexMode = signalIndexMode(settings);
   return (
     <>
       <section className="inspector-section">
@@ -571,8 +590,10 @@ export function StyleInspector({
               className={`variant-card${settings.albumLayout === v.id ? ' is-active' : ''}`}
               onClick={() => onUpdate({ albumLayout: v.id })}
             >
-              <AlbumWire id={v.id} />
-              <span className="variant-label">{v.label}</span>
+              <AlbumWire id={v.id} featured={signalIndexMode({ ...settings, albumLayout: v.id }) === 'featured'} />
+              <span className="variant-label">
+                {v.id === 'compact-index' && settings.theme === 'signal' ? '专辑索引' : v.label}
+              </span>
             </button>
           ))}
         </div>
@@ -597,7 +618,23 @@ export function StyleInspector({
 
           {settings.albumLayout === 'compact-index' && (
             <>
-              <div className="field-label">
+              {settings.theme === 'signal' && (
+                <div className="chip-row signal-mode-picker" role="group" aria-label="索引编排">
+                  {([
+                    ['paired', '双封面对照'],
+                    ['adjacent', '图文并排'],
+                    ['featured', '主打与清单'],
+                    ['grid', '封面矩阵'],
+                  ] as const).map(([id, label]) => (
+                    <button key={id} type="button"
+                      className={`mini-pill${(indexMode ?? 'grid') === id ? ' is-active' : ''}`}
+                      aria-pressed={(indexMode ?? 'grid') === id}
+                      onClick={() => onUpdate({ signalIndex: id, compactInlineTitle: id === 'grid' && settings.compactInlineTitle })}
+                    >{label}</button>
+                  ))}
+                </div>
+              )}
+              {!indexMode && <div className="field-label">
                 <span>封面列数</span>
                 <div className="chip-row">
                   {([3, 4, 5] as const).map((n) => (
@@ -611,9 +648,9 @@ export function StyleInspector({
                     </button>
                   ))}
                 </div>
-              </div>
+              </div>}
 
-              <div className="field-label">
+              {(!indexMode || indexMode === 'featured') && <div className="field-label">
                 <span>清单分栏</span>
                 <div className="chip-row">
                   {(
@@ -633,22 +670,22 @@ export function StyleInspector({
                     </button>
                   ))}
                 </div>
-              </div>
+              </div>}
 
               <div className="chip-row">
-                <button
+                {!indexMode && <button
                   type="button"
                   className={`toggle-chip${settings.compactInlineTitle ? ' is-active' : ''}`}
                   onClick={() => onUpdate({ compactInlineTitle: !settings.compactInlineTitle })}
                 >
                   {settings.compactInlineTitle ? '✓ ' : ''}标题并入右侧清单（单榜）
-                </button>
+                </button>}
                 <button
                   type="button"
                   className={`toggle-chip${settings.compactShowExtras ? ' is-active' : ''}`}
                   onClick={() => onUpdate({ compactShowExtras: !settings.compactShowExtras })}
                 >
-                  {settings.compactShowExtras ? '✓ ' : ''}附带年份 / 评分 / 短评
+                  {settings.compactShowExtras ? '✓ ' : ''}{indexMode ? '全部专辑显示详细资料' : '附带年份 / 评分 / 短评'}
                 </button>
               </div>
             </>
@@ -785,7 +822,7 @@ export function StyleInspector({
               className={`toggle-chip${settings.footerVariant === f.id ? ' is-active' : ''}`}
               onClick={() => onUpdate({ footerVariant: f.id })}
             >
-              {f.label}
+              {!live && indexMode && f.id === 'minimal-sign' ? '仅横线' : f.label}
             </button>
           ))}
         </div>

@@ -4,9 +4,11 @@ import type {
   AlbumItem,
   AlbumLayout,
   HeaderVariant,
+  PosterSettings,
   ProfileMeta,
 } from '../../types/zine';
 import { ResolvedImage } from '../ResolvedImage';
+import { SignalAlbumIndex } from './SignalAlbumIndex';
 import { extractEvidenceCode, formatCatalogVersion, formatShortDateCode } from '../../utils/posterFormat';
 
 interface AlbumSectionProps {
@@ -18,6 +20,7 @@ interface AlbumSectionProps {
   startRank: number;
   compactListCols: 'auto' | 1 | 2;
   compactShowExtras: boolean;
+  signalIndex?: Exclude<PosterSettings['signalIndex'], 'grid'>;
   showTracklistSide: boolean;
   fields: AlbumFieldToggles;
   inlineTitle: ReactNode;
@@ -57,6 +60,7 @@ export function AlbumSection({
   startRank,
   compactListCols,
   compactShowExtras,
+  signalIndex,
   showTracklistSide,
   fields,
   inlineHeaderMeta,
@@ -325,6 +329,16 @@ export function AlbumSection({
         <div className="poster-empty-notice">尚未添加专辑条目，可在左侧点击「搜索封面」或手动新增</div>
       ) : layout === 'object-catalog' ? (
         renderObjectCatalog()
+      ) : signalIndex ? (
+        <SignalAlbumIndex
+          mode={signalIndex}
+          albums={albums}
+          rankAt={(i) => padRank(i, startRank)}
+          fields={fields}
+          extras={compactShowExtras}
+          columns={compactListCols}
+          onSelect={onSelectAlbum}
+        />
       ) : layout === 'compact-index' ? (
         renderCompactIndex()
       ) : layout === 'hero-grid' ? (

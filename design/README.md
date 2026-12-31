@@ -4,6 +4,10 @@
 
 ## 年度专辑
 
+「信号切片」默认使用「双封面对照」。每组左边两张封面，右边两条说明，按同色编号对应。从第 15 张起，整张榜单的专辑名和艺人改为左右分栏。点「适配」可在手机里预览整张海报。长标题会换行，导出高度随内容调整。
+
+在「风格与排版」的「专辑索引」中，可切换到[图文并排](previews/album-signal-adjacent.webp)，让每张封面与专辑名、艺人和推荐曲排在一起。也可选「主打与清单」突出前三张，或切回「封面矩阵」。
+
 | 信号切片 | 水面三联 | 透明音轨 |
 | --- | --- | --- |
 | [![信号切片](previews/album-signal.webp)](previews/album-signal.webp) | [![水面三联](previews/album-waterline.webp)](previews/album-waterline.webp) | [![透明音轨](previews/album-jewel-case.webp)](previews/album-jewel-case.webp) |

@@ -4,7 +4,23 @@ import { readFileSync } from 'node:fs';
 import { bookLayout, gridSizes, posterTiles } from '../src/utils/pageLayout.ts';
 import { readArchiveRoute } from '../src/utils/archiveRoute.ts';
 import { linkArtwork, pinArtwork, showArtwork } from '../src/utils/showArtwork.ts';
-import { coverPicture, migrateSignalTitle } from '../src/data/editions.ts';
+import { coverPicture, editionSettings, editions, migrateSignalTitle, signalIndexMode } from '../src/data/editions.ts';
+
+test('the Signal album index puts paired covers next to their credits by default', () => {
+  const settings = editionSettings(editions.find(edition => edition.theme === 'signal'));
+  assert.equal(signalIndexMode(settings), 'paired');
+  for (const signalIndex of ['paired', 'adjacent', 'featured']) {
+    const selected = { ...settings, signalIndex };
+    assert.equal(signalIndexMode(selected), signalIndex);
+    assert.equal(coverPicture(selected, false), signalIndex === 'featured' ? 'center' : 'left');
+    assert.equal(coverPicture(selected, true), 'disc');
+    assert.equal(coverPicture({ ...selected, pictureSide: 'center' }, false), 'center');
+  }
+  assert.equal(signalIndexMode({ ...settings, signalIndex: 'grid' }), undefined);
+  assert.equal(signalIndexMode({ ...settings, compactInlineTitle: true }), undefined);
+  assert.equal(signalIndexMode({ ...settings, albumLayout: 'record-wall' }), undefined);
+  assert.equal(signalIndexMode({ ...settings, theme: 'waterline', signalIndex: 'paired' }), undefined);
+});
 
 test('Signal upgrades old cover text with either explicit or inherited Mincho', () => {
   for (const title of ['年度听觉档案', '年度听觉与现场档案']) {

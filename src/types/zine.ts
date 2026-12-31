@@ -184,6 +184,7 @@ export interface PosterSettings {
   compactListCols: 'auto' | 1 | 2;
   compactInlineTitle: boolean;
   compactShowExtras: boolean;
+  signalIndex?: 'paired' | 'adjacent' | 'featured' | 'grid';
   showTracklistSide: boolean;
   liveLayout: LiveLayout;
   liveRankMode: LiveRankMode;
