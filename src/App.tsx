@@ -120,7 +120,7 @@ export default function App() {
   const stageScrollRef = useRef<HTMLDivElement | null>(null);
   const [posterNaturalSize, setPosterNaturalSize] = useState({ width: 780, height: 1400 });
 
-  const { layout, count, size, items, shows, illustrated } = bookLayout(doc);
+  const { layout, count, size, items, shows, illustrated, recap } = bookLayout(doc);
   const live = doc.viewMode === 'lives';
   const classic = layout === 'classic';
   const flyers = layout === 'flyers';
@@ -175,7 +175,8 @@ export default function App() {
     const sourceLayout = bookLayout(source);
     const attach = sourceLayout.layout === 'lineup' && source.settings.lineupWithArt;
     const linked = showArtwork(source);
-    const missing = sourceLayout.shows.filter(show => !linked.has(show.id));
+    const ordered = sourceLayout.recap?.records.map(record => record.show) ?? sourceLayout.shows;
+    const missing = ordered.filter(show => !linked.has(show.id));
     setImporting(true);
     try {
       const batch: Flyer[] = [];
@@ -734,6 +735,7 @@ export default function App() {
                 format={layout === 'squares' || layout === 'lineup' ? layout : 'classic'}
                 artwork={layout === 'lineup' && doc.settings.lineupWithArt ? showArtwork(doc) : undefined}
                 liveShows={shows}
+                recap={recap}
                 selectedLiveId={selectedLiveId}
                 onSelect={choose}
                 onAddShow={() => addLiveShow(emptyShow(doc.meta.year))}

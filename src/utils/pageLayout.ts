@@ -1,4 +1,5 @@
 import type { LiveShowItem, ZineDocument } from '../types/zine';
+import { recapLayout } from './recap.ts';
 
 export const gridSizes = [9, 12, 16, 20, 25] as const;
 export const twoDigits = (n: number) => String(n).padStart(2, '0');
@@ -39,7 +40,8 @@ export function bookLayout(doc: ZineDocument) {
   }
   const items = live ? shows : albums;
   const count = size ? Math.max(1, Math.ceil(items.length / size)) : 1;
-  return { layout, size, count, items, shows, order, illustrated };
+  const recap = layout === 'lineup' ? recapLayout(shows, { ...settings, lineupOrder }, doc.meta?.year) : undefined;
+  return { layout, size, count, items, shows, order, illustrated, recap };
 }
 
 // Normalized coordinates on the 3:4 print. Each nested quadrant is also 3:4.

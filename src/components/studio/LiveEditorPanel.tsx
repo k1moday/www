@@ -25,11 +25,13 @@ import { MAX_LIVE_PHOTOS } from '../../store/useZineStore';
 import { ResolvedImage } from '../ResolvedImage';
 import { ShowArtworkPicker } from './ShowArtworkPicker';
 import { FlyerImage } from '../FlyerImage';
+import type { RecapLayout } from '../../utils/recap';
 
 type Format = 'squares' | 'lineup' | 'classic';
 
 interface LiveEditorPanelProps {
   format: Format;
+  recap?: RecapLayout;
   artwork?: Map<string, Flyer>;
   liveShows: LiveShowItem[];
   selectedLiveId: string | null;
@@ -145,8 +147,9 @@ function SortableLiveCard({
         <div className="card-summary">
           <div className="card-summary-title">{show.title || '未命名现场'}</div>
           <div className="card-summary-sub">
-            {format === 'lineup' ? show.venue || '未填场地' : show.photos.length + '/' + MAX_LIVE_PHOTOS + ' 张照片'}
-            {show.date ? ` · ${show.date}` : ''}
+            {format === 'lineup'
+              ? [show.date, show.venue || '未填场地'].filter(Boolean).join(' · ')
+              : [show.photos.length + '/' + MAX_LIVE_PHOTOS + ' 张照片', show.date].filter(Boolean).join(' · ')}
           </div>
         </div>
         <ChevronDown size={14} className={`card-chevron${expanded ? ' is-open' : ''}`} />
@@ -406,6 +409,7 @@ function SortableLiveCard({
 
 export function LiveEditorPanel({
   format,
+  recap,
   artwork,
   liveShows,
   selectedLiveId,
@@ -421,6 +425,7 @@ export function LiveEditorPanel({
   onOpenFocal,
 }: LiveEditorPanelProps) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const records = recap?.records ?? liveShows.map((show, index) => ({ show, index }));
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -440,7 +445,9 @@ export function LiveEditorPanel({
       {format !== 'classic' ? (
         <p className="archive-hint">{format === 'squares'
           ? '每页三场，每场最多 5 张方图。拖入或粘贴照片，点缩略图调焦点。'
-          : '填日期、艺人和场地即可。拖动场次会切到手动排序，已关联的海报会随场次移动。'}</p>
+          : recap && recap.entries.length < liveShows.length
+            ? '相同编号是同一音乐节的不同日期。可逐日编辑，拖动任意一天会整组移动。'
+            : '填日期、艺人和场地即可。拖动场次会切到手动排序，已关联的海报会随场次移动。'}</p>
       ) : <p className="paste-hint">
         每场支持放入 <strong>1–5 张照片</strong>，可根据张数切换专属拼贴；选中现场后可直接按{' '}
         <kbd>Ctrl+V</kbd> 贴图。
@@ -450,15 +457,15 @@ export function LiveEditorPanel({
         <div className="editor-empty">还没有现场记录，点击「新增现场记录」开始贴入你的演出照片与票根。</div>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={liveShows.map((s) => s.id)} strategy={verticalListSortingStrategy}>
+          <SortableContext items={records.map(({ show }) => show.id)} strategy={verticalListSortingStrategy}>
             <div className="editor-list">
-              {liveShows.map((show, idx) => (
+              {records.map(({ show, index }) => (
                 <SortableLiveCard
                   format={format}
                   artwork={artwork?.get(show.id)}
                   key={show.id}
                   show={show}
-                  index={idx}
+                  index={index}
                   expanded={selectedLiveId === show.id}
                   onToggle={() => onSelect(selectedLiveId === show.id ? null : show.id)}
                   onUpdateShow={(patch) => onUpdateShow(show.id, patch)}

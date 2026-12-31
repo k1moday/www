@@ -93,3 +93,41 @@ footer.recap-band { margin: 0 -18px; font-size: 11px; letter-spacing: .08em; pad
 }
 .recap-list[data-mode="rows"] .recap-block:not(:has(.recap-poster)) { min-height: 96px; }
 .recap-list[data-mode="rows"] .recap-date { font-size: 17px; }
+
+/* A continuous festival has a single heading and artwork, with one editable lineup per date. */
+.recap-festival .recap-date { gap: 12px; }
+.recap-festival .recap-date strong {
+  min-width: 0;
+  font: 650 19px/1.25 var(--font-clinical);
+  letter-spacing: .025em;
+  overflow-wrap: anywhere;
+}
+.recap-festival .recap-date span { white-space: nowrap; }
+.recap-days { display: grid; align-items: stretch; }
+.recap-festival .recap-days button { display: flex; flex-direction: column; align-items: stretch; }
+.recap-festival[data-wide="true"] .recap-days {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 16px;
+}
+.recap-festival[data-wide="true"] .recap-days button:nth-child(odd) { padding-right: 16px; }
+.recap-festival[data-wide="true"] .recap-days button:nth-child(even) {
+  padding-left: 16px;
+  border-left: 1px solid var(--rule, #ffffff75);
+}
+.recap-festival[data-wide="false"] .recap-days button + button {
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--rule, #ffffff75);
+}
+.recap-days time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  font: 500 16px/1.2 var(--font-mono);
+  letter-spacing: .04em;
+}
+.recap-festival .recap-days time svg { position: static; border: none; padding: 0; }
+.recap-days .recap-names { text-align: left; text-wrap: pretty; }
+[data-signal-live] .recap-days time { color: var(--blue); }
+[data-signal-live] .recap-days time svg { color: #626681; }

@@ -27,7 +27,7 @@ function Choice<T extends string | number>({ title, value, options, set }: {
 
 export function PageControls({ doc, onUpdate, onSwitch, onPickPosters }: ControlsProps) {
   const { settings: s } = doc;
-  const { layout, count, order } = bookLayout(doc);
+  const { layout, count, order, recap } = bookLayout(doc);
   const live = doc.viewMode === 'lives';
   return (
     <section className="inspector-section archive-controls">
@@ -53,6 +53,12 @@ export function PageControls({ doc, onUpdate, onSwitch, onPickPosters }: Control
           set={squareCaption => onUpdate({ squareCaption })} />
       </>}
       {layout === 'lineup' && <>
+        <Choice title="多日音乐节" options={[[1, '合并展示'], [0, '按天分开']]}
+          value={Number(s.lineupGroupFestivals !== false)}
+          set={v => onUpdate({ lineupGroupFestivals: Boolean(v) })} />
+        {recap && s.lineupGroupFestivals !== false && (
+          <p>同名、同地点且日期连续的音乐节共用一个编号，阵容按天保留。{doc.liveShows.length} 条记录，共 {recap.entries.length} 场。</p>
+        )}
         <Choice title="回顾列数" options={[[2, '2 列'], [3, '3 列'], [4, '4 列'], [5, '5 列']]}
           value={s.lineupColumns ?? 2} set={lineupColumns => onUpdate({ lineupColumns })} />
         {doc.liveShows.length > 3 && <Choice title="场次对齐" options={[['rows', '逐行对齐'], ['columns', '错落分栏']]}
@@ -65,7 +71,10 @@ export function PageControls({ doc, onUpdate, onSwitch, onPickPosters }: Control
           <button className="btn-secondary" type="button" onClick={onPickPosters}>
             <ImagePlus size={14} /> 批量导入海报
           </button>
-          <p>已配图 {showArtwork(doc).size} / {doc.liveShows.length} 场。导入时按当前顺序补齐缺图，点场次可单独换图。</p>
+          <p>已配图 {showArtwork(doc).size} / {doc.liveShows.length} 条。
+            {recap && recap.entries.length < doc.liveShows.length
+              ? '合并时使用最早有海报的那一天，切回按天展示可查看各天原图。'
+              : '导入时按当前顺序补齐缺图，点场次可单独换图。'}</p>
         </>}
         <label className="field-label">艺人总数
           <input type="number" min={0} aria-label="艺人总数" className="field-input" placeholder="自动"

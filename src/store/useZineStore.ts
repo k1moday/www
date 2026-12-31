@@ -513,12 +513,13 @@ export const useZineStore = create<ZineStoreState>((set, get) => {
     reorderLiveShows: (activeId, overId) => {
       if (activeId === overId) return;
       commit((draft) => {
-        const { layout, shows, order } = bookLayout(draft);
-        const oldIdx = shows.findIndex((s) => s.id === activeId);
-        const newIdx = shows.findIndex((s) => s.id === overId);
-        if (oldIdx === -1 || newIdx === -1) return draft;
+        const { layout, shows, order, recap } = bookLayout(draft);
+        const groups = recap?.entries.map(entry => entry.days) ?? shows.map(show => [show]);
+        const oldIdx = groups.findIndex(days => days.some(s => s.id === activeId));
+        const newIdx = groups.findIndex(days => days.some(s => s.id === overId));
+        if (oldIdx === -1 || newIdx === -1 || oldIdx === newIdx) return draft;
         pinArtwork(draft);
-        draft.liveShows = arrayMove(shows, oldIdx, newIdx);
+        draft.liveShows = arrayMove(groups, oldIdx, newIdx).flat();
         if (order !== 'manual') {
           if (layout === 'lineup') draft.settings.lineupOrder = 'manual';
           if (layout === 'squares') draft.settings.squareOrder = 'manual';

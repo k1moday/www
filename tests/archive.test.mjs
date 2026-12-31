@@ -215,3 +215,41 @@ test('the published live template has no byline and resolves every poster in pri
     assert.ok(readFileSync(new URL(poster.src, source)).length > 0);
   }
 });
+
+test('the 32 dates in the published recap make 29 entries without changing the wall or its order', () => {
+  const doc = JSON.parse(readFileSync(new URL('../design/live-2026/template.json', import.meta.url), 'utf8'));
+  const before = JSON.stringify(doc);
+  const { recap, shows } = bookLayout(doc);
+  assert.equal(recap.entries.length, 29);
+  const pairs = recap.entries.filter(entry => entry.days.length > 1);
+  assert.deepEqual(pairs.map(entry => entry.days.map(show => show.date)), [
+    ['2026.04.11', '2026.04.12'], ['2026.04.18', '2026.04.19'], ['2026.10.03', '2026.10.04'],
+  ]);
+  assert.deepEqual(pairs.map(entry => entry.span), [2, 2, 2]);
+  assert.equal(recap.entries.reduce((total, entry) => total + entry.span, 0), 32);
+  assert.deepEqual(recap.entries.flatMap(entry => entry.days.map(show => show.id)).sort(),
+    shows.map(show => show.id).sort());
+  assert.equal(JSON.stringify(doc), before);
+  doc.settings.lineupGroupFestivals = false;
+  assert.deepEqual(bookLayout(doc).recap.entries.map(entry => entry.days), shows.map(show => [show]));
+  doc.settings.livePage = 'flyers';
+  assert.equal(bookLayout(doc).recap, undefined);
+  assert.equal(doc.flyers.length, 32);
+});
+
+test('only consecutive dates of the same festival and location share one entry', () => {
+  const doc = fixture();
+  doc.settings.lineupOrder = 'manual';
+  doc.meta = { year: '2026' };
+  const show = (id, date, title = 'A Festival', city = '杭州') => ({ id, title, city, venue: 'Hall', date });
+  doc.liveShows = [
+    show('b', '05/01', 'A Festival Day 2'), show('other', '05/02', 'A Festival', '上海'),
+    show('later', '2026.05.04'), show('a', '2026-04-30', 'A Festival Day 1'),
+    show('c', '2026.05.02', 'A Festival Day 3'), show('part', '05/03', 'A Festival PT.2'),
+    show('solo1', '05/01', 'A Band'), show('solo2', '05/02', 'A Band'),
+    show('invalid', '04/31'), show('year', '2027-05-03'),
+  ];
+  assert.deepEqual(bookLayout(doc).recap.entries.map(({ days }) => days.map(s => s.id)), [
+    ['a', 'b', 'c'], ['other'], ['later'], ['part'], ['solo1'], ['solo2'], ['invalid'], ['year'],
+  ]);
+});

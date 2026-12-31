@@ -172,6 +172,7 @@ export interface PosterSettings {
   lineupFlow?: 'rows' | 'columns';
   lineupColumns?: 2 | 3 | 4 | 5;
   lineupWithArt?: boolean;
+  lineupGroupFestivals?: boolean;
   lineupArtistCount?: number;
   lineupOrder?: 'manual' | 'date' | 'flyers';
   mainPhotoOnly?: boolean;

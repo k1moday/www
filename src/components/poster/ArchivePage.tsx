@@ -87,20 +87,19 @@ function AlbumGrid({ doc, page, onChoose }: PageProps) {
 
 export function ArchivePage(props: PageProps) {
   const { doc, page, posterRef } = props;
-  const { layout, count, shows, items, size, illustrated } = bookLayout(doc);
+  const { layout, count, shows, items, size, illustrated, recap } = bookLayout(doc);
   const live = layout === 'squares';
-  const columns = Math.max(2, Math.min(doc.settings.lineupColumns ?? 2, shows.length, 5));
   const { meta } = doc;
   const start = page * size;
   return (
     <div id="echoes-poster-canvas" ref={posterRef} className={'archive-print print-' + layout}
       data-signal-live={illustrated || undefined}
-      style={layout === 'lineup' ? { width: 30 + columns * 375 } : undefined}>
+      style={recap ? { width: 30 + recap.columns * 375 } : undefined}>
       {illustrated && <SignalCover doc={doc} format={live ? 'squares' : 'lineup'} />}
       {layout === 'flyers' ? (
         <FlyerWall doc={doc} onUpload={props.onFlyers} onPickFiles={props.onPickFiles} />
-      ) : layout === 'lineup' ? (
-        <Lineup doc={doc} shows={shows} columns={columns} illustrated={illustrated} onChoose={props.onChoose} />
+      ) : recap ? (
+        <Lineup doc={doc} recap={recap} illustrated={illustrated} onChoose={props.onChoose} />
       ) : (
         <>
           {!illustrated && <header className="archive-head">
